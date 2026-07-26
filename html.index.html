@@ -1,0 +1,3092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QBASIC Practice Portal — Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --qb-blue: #0000AA;
+    --qb-blue-deep: #000063;
+    --qb-blue-panel: #0000C4;
+    --qb-text: #C0C0C0;
+    --qb-white: #FFFFFF;
+    --qb-yellow: #FFFF55;
+    --qb-cyan: #55FFFF;
+    --qb-black: #000000;
+    --qb-green: #55FF55;
+    --qb-red: #FF6B6B;
+    --qb-gold: #FFD24C;
+    --qb-grey-chrome: #A6A6C4;
+    --font-display: 'VT323', monospace;
+    --font-body: 'IBM Plex Mono', 'Courier New', monospace;
+  }
+  *{ box-sizing: border-box; }
+  html,body{ height:100%; }
+  body{
+    margin:0;
+    background: #000030;
+    color: var(--qb-text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  ::selection{ background: var(--qb-cyan); color:#000; }
+  a { color: var(--qb-cyan); }
+
+  .app{
+    max-width: 1220px;
+    margin: 18px auto;
+    background: var(--qb-blue);
+    border: 3px solid var(--qb-grey-chrome);
+    box-shadow: 0 0 0 1px #000, 0 10px 40px rgba(0,0,0,.55);
+    display:flex;
+    flex-direction:column;
+    min-height: 660px;
+  }
+
+  .titlebar{
+    background: var(--qb-grey-chrome);
+    color:#000;
+    font-family: var(--font-display);
+    font-size: 20px;
+    letter-spacing: 1px;
+    padding: 3px 12px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .titlebar .pro-badge{
+    font-family: var(--font-body);
+    font-size: 10px;
+    font-weight: 700;
+    background: var(--qb-gold);
+    color: #000;
+    padding: 2px 6px;
+    margin-left: 8px;
+    letter-spacing: 0.5px;
+    vertical-align: 2px;
+  }
+  .titlebar .dots span{
+    display:inline-block; width:10px; height:10px; margin-left:6px;
+    background:#000063; border:1px solid #000;
+  }
+
+  .menubar{
+    display:flex;
+    gap:2px;
+    background: var(--qb-blue-deep);
+    padding: 6px 10px 0 10px;
+    border-bottom: 2px solid #000;
+    flex-wrap: wrap;
+  }
+  .menubar button{
+    font-family: var(--font-body);
+    font-weight:600;
+    font-size: 13px;
+    background: var(--qb-blue);
+    color: var(--qb-text);
+    border: none;
+    border-top: 2px solid #3333d8;
+    border-left: 2px solid #3333d8;
+    border-right: 2px solid #000024;
+    padding: 8px 16px;
+    cursor:pointer;
+  }
+  .menubar button .accesskey{ color: var(--qb-yellow); text-decoration: underline; }
+  .menubar button.active{ background: var(--qb-black); color: var(--qb-white); }
+  .menubar button:hover{ color: var(--qb-white); }
+  .menubar .streak{
+    margin-left:auto; align-self:center; padding: 0 12px;
+    font-size:12px; color: var(--qb-gold); font-weight:700;
+  }
+
+  .main{ flex:1; display:flex; min-height: 0; }
+  .sidebar{
+    width: 240px; flex-shrink:0;
+    background: var(--qb-blue-deep);
+    border-right: 2px solid #000;
+    padding: 14px 10px;
+    overflow-y:auto;
+  }
+  .sidebar h3{
+    font-family: var(--font-display); font-size: 18px;
+    color: var(--qb-yellow); margin: 0 0 8px 0; letter-spacing: .5px;
+  }
+  .search-box{
+    width:100%; background:#000; color:var(--qb-white);
+    border:1px solid var(--qb-cyan); font-family:var(--font-body);
+    font-size:12px; padding:6px 8px; margin-bottom:12px;
+  }
+  .search-box::placeholder{ color:#6d6d9a; }
+  .diff-chips{ display:flex; gap:4px; margin-bottom:14px; flex-wrap:wrap; }
+  .diff-chip{
+    flex:1; min-width: 64px;
+    background: var(--qb-blue); color: var(--qb-text);
+    border: 1px solid var(--qb-cyan); font-family: var(--font-body);
+    font-size: 11px; padding: 6px 4px; text-align:center; cursor:pointer;
+  }
+  .diff-chip.active{ background: var(--qb-cyan); color:#000; font-weight:700; }
+  .diff-chip[data-diff="beginner"].active{ background: var(--qb-green); }
+  .diff-chip[data-diff="intermediate"].active{ background: var(--qb-yellow); }
+  .diff-chip[data-diff="advanced"].active{ background: var(--qb-red); color:#fff; }
+
+  .topic-list{ list-style:none; margin:0; padding:0; }
+  .topic-list li{
+    padding: 7px 8px; cursor:pointer; border-left: 3px solid transparent; font-size: 13px;
+  }
+  .topic-list li:hover{ background: rgba(255,255,255,.06); }
+  .topic-list li.active{
+    border-left: 3px solid var(--qb-yellow);
+    background: rgba(255,255,85,.08); color: var(--qb-yellow);
+  }
+  .topic-list li .cat-count{
+    float:right; opacity:.6; font-size:11px;
+  }
+
+  .content{ flex:1; padding: 20px 26px; overflow-y:auto; background: var(--qb-blue); }
+  .content h1{
+    font-family: var(--font-display); font-size: 30px; color: var(--qb-white);
+    margin: 0 0 4px 0; letter-spacing: .5px;
+  }
+  .content h1 .path{ color: var(--qb-yellow); font-size: 16px; font-family: var(--font-body); display:block; margin-top:2px; }
+  .content h2{
+    font-family: var(--font-display); font-size: 22px; color: var(--qb-yellow);
+    border-bottom: 1px dashed var(--qb-cyan); padding-bottom: 4px; margin-top: 26px;
+  }
+  .content p{ color: var(--qb-text); }
+  .content table{ border-collapse: collapse; width:100%; margin: 10px 0; font-size:13px; }
+  .content table th, .content table td{
+    border: 1px solid var(--qb-cyan); padding: 6px 10px; text-align:left; color: var(--qb-text);
+  }
+  .content table th{ background: var(--qb-blue-deep); color: var(--qb-yellow); }
+  .content .tip{
+    border: 1px dashed var(--qb-yellow); background: rgba(255,255,85,.06);
+    padding: 10px 14px; margin: 14px 0; font-size: 13px;
+  }
+  .content .tip b{ color: var(--qb-yellow); }
+
+  .codeblock{
+    background: #000; color: var(--qb-white); border: 1px solid var(--qb-cyan);
+    padding: 12px 14px; white-space: pre; overflow-x:auto; font-size: 13px;
+    margin: 10px 0; position:relative;
+  }
+  .codeblock .kw{ color: var(--qb-yellow); }
+  .codeblock .str{ color: var(--qb-green); }
+  .codeblock .cmt{ color: #7a7aa0; font-style: italic; }
+  .try-btn{
+    font-family: var(--font-body); font-weight:700; background: var(--qb-cyan); color:#000;
+    border:none; padding:6px 14px; cursor:pointer; margin-top:6px; font-size:12px;
+  }
+  .try-btn:hover{ background: var(--qb-yellow); }
+
+  .card-grid{ display:grid; grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }
+  .card{ border: 1px solid var(--qb-cyan); background: rgba(0,0,0,.18); padding: 12px 16px; }
+  .card .card-head{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;}
+  .card h3{ margin:0; font-family: var(--font-display); font-size:19px; color: var(--qb-white); }
+  .badge{ font-size:10px; padding:2px 6px; font-weight:700; }
+  .badge.beginner{ background: var(--qb-green); color:#000; }
+  .badge.intermediate{ background: var(--qb-yellow); color:#000; }
+  .badge.advanced{ background: var(--qb-red); color:#fff; }
+  .badge.cat{ background: var(--qb-grey-chrome); color:#000; }
+  .card p{ margin: 6px 0; font-size: 13px; }
+  .card .btnrow{ display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;}
+  .card button{ font-family: var(--font-body); font-size:12px; font-weight:700; padding: 6px 12px; border:none; cursor:pointer; }
+  .card .btn-load{ background: var(--qb-cyan); color:#000; }
+  .card .btn-load:hover{ background: var(--qb-yellow); }
+  .card .btn-sol{ background: transparent; color: var(--qb-text); border:1px solid var(--qb-text) !important; }
+  .card .btn-sol:hover{ color:#fff; border-color:#fff !important; }
+  .solution{ display:none; margin-top:8px; }
+  .solution.open{ display:block; }
+
+  /* challenge specific */
+  .challenge-status{ font-size:11px; font-weight:700; padding:2px 7px; margin-left:6px; }
+  .challenge-status.pass{ background: var(--qb-green); color:#000; }
+  .challenge-status.fail{ background: var(--qb-red); color:#fff; }
+  .test-result{ font-size:12px; margin:4px 0; padding:4px 8px; border-left:3px solid; }
+  .test-result.pass{ border-color: var(--qb-green); color: var(--qb-green); }
+  .test-result.fail{ border-color: var(--qb-red); color: var(--qb-red); }
+  .test-result pre{ color: var(--qb-text); white-space:pre-wrap; margin:4px 0 0 0; font-size:11px; }
+
+  .editor-wrap{ display:flex; flex-direction:column; height:100%; }
+  .toolbar{
+    display:flex; gap:8px; flex-wrap:wrap; align-items:center;
+    padding: 10px 14px; background: var(--qb-blue-deep); border-bottom: 2px solid #000;
+  }
+  .toolbar button, .toolbar select{
+    font-family: var(--font-body); font-weight:700; font-size:12px; padding: 7px 12px;
+    border:none; cursor:pointer; background: var(--qb-grey-chrome); color:#000;
+  }
+  .toolbar button.primary{ background: var(--qb-green); }
+  .toolbar button.danger{ background: var(--qb-red); }
+  .toolbar button.gold{ background: var(--qb-gold); }
+  .toolbar button:hover{ filter: brightness(1.12); }
+  .toolbar .spacer{ flex:1; }
+  .toolbar label{ font-size:12px; color: var(--qb-cyan); }
+
+  .editor-console{ flex:1; display:flex; min-height: 380px; }
+  .editor-pane, .console-pane{ flex:1; display:flex; flex-direction:column; min-width:0; }
+  .editor-pane{ border-right: 2px solid #000; }
+  .pane-label{
+    font-family: var(--font-display); font-size:16px; color: var(--qb-yellow);
+    background: var(--qb-blue-deep); padding: 4px 12px; letter-spacing: 1px;
+  }
+  .editor-body{ flex:1; display:flex; background: #000020; min-height: 0; }
+  .gutter{
+    width: 40px; background: #000018; color: #6666a0; font-family: var(--font-body);
+    font-size: 13px; text-align:right; padding: 10px 6px 10px 0; overflow:hidden;
+    user-select:none; line-height: 1.5; white-space: pre;
+  }
+  textarea#codeEditor{
+    flex:1; background: #00000a; color: var(--qb-white); font-family: var(--font-body);
+    font-size: 14px; line-height: 1.5; border:none; outline:none; resize:none;
+    padding: 10px 12px; tab-size: 2;
+  }
+  .console-body{
+    flex:1; background: #000; color: #E0E0E0; font-family: var(--font-body); font-size: 14px;
+    padding: 12px 14px; overflow-y:auto; white-space: pre-wrap; word-break: break-word;
+  }
+  .console-body .err{ color: var(--qb-red); }
+  .console-line-input{ display:inline-flex; align-items:center; }
+  #consoleInputField{
+    background: transparent; border: none; outline: none; color: var(--qb-white);
+    font-family: var(--font-body); font-size: 14px; width: 220px;
+  }
+
+  .statusbar{
+    background: var(--qb-grey-chrome); color:#000; font-family: var(--font-body); font-size: 12px;
+    font-weight:600; display:flex; gap: 18px; padding: 5px 14px; flex-wrap:wrap;
+  }
+  .statusbar span b{ background:#000; color: var(--qb-yellow); padding: 0 4px; margin-right:3px; }
+
+  @media (max-width: 820px){
+    .main{ flex-direction: column; }
+    .sidebar{ width:100%; border-right:none; border-bottom: 2px solid #000; max-height: 280px; }
+    .editor-console{ flex-direction: column; }
+    .editor-pane{ border-right:none; border-bottom: 2px solid #000; }
+    .menubar{ overflow-x:auto; flex-wrap:nowrap; }
+  }
+  .hidden{ display:none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="titlebar">
+    <span>&#9632; QBASIC.EXE — Practice Portal<span class="pro-badge">PRO</span></span>
+    <span class="dots"><span></span><span></span><span></span></span>
+  </div>
+
+  <div class="menubar" id="menubar">
+    <button data-tab="learn" class="active"><span class="accesskey">L</span>earn</button>
+    <button data-tab="examples"><span class="accesskey">E</span>xamples</button>
+    <button data-tab="practice"><span class="accesskey">P</span>ractice</button>
+    <button data-tab="challenges"><span class="accesskey">C</span>hallenges</button>
+    <button data-tab="editor">C<span class="accesskey">o</span>de Editor</button>
+    <span class="streak" id="streakDisplay"></span>
+  </div>
+
+  <div class="main">
+    <div class="sidebar" id="sidebar">
+      <h3>Search</h3>
+      <input class="search-box" id="searchBox" placeholder="Search topics, examples...">
+      <h3>Difficulty</h3>
+      <div class="diff-chips" id="diffChips"></div>
+      <h3 id="topicHeading">Topics</h3>
+      <ul class="topic-list" id="topicList"></ul>
+    </div>
+    <div class="content" id="content"></div>
+  </div>
+
+  <div class="statusbar">
+    <span><b>F1</b>Help</span>
+    <span><b>F5</b>Run</span>
+    <span><b>F2</b>Examples</span>
+    <span><b>F9</b>Save</span>
+    <span id="statusMsg" style="margin-left:auto;">Ready.</span>
+  </div>
+</div>
+<script>
+// ============================================================
+// Mini QBASIC Interpreter Engine
+// Supports the subset of QBASIC taught in school (grades 4-10)
+// ============================================================
+
+class QBasicError extends Error {
+  constructor(msg, lineNo) {
+    super(msg);
+    this.lineNo = lineNo;
+  }
+}
+
+// ---------- Tokenizer ----------
+// Splits an expression string into tokens: numbers, strings, identifiers, operators
+function tokenizeExpr(src) {
+  const tokens = [];
+  let i = 0;
+  const n = src.length;
+  while (i < n) {
+    const c = src[i];
+    if (c === ' ' || c === '\t') { i++; continue; }
+    if (c === '"') {
+      let j = i + 1, s = '';
+      while (j < n && src[j] !== '"') { s += src[j]; j++; }
+      tokens.push({ type: 'string', value: s });
+      i = j + 1;
+      continue;
+    }
+    if (/[0-9]/.test(c) || (c === '.' && /[0-9]/.test(src[i + 1] || ''))) {
+      let j = i, s = '';
+      while (j < n && /[0-9.]/.test(src[j])) { s += src[j]; j++; }
+      // scientific notation e.g. 1.5E10
+      if (src[j] === 'E' || src[j] === 'e') {
+        s += src[j]; j++;
+        if (src[j] === '+' || src[j] === '-') { s += src[j]; j++; }
+        while (j < n && /[0-9]/.test(src[j])) { s += src[j]; j++; }
+      }
+      tokens.push({ type: 'number', value: parseFloat(s) });
+      i = j;
+      continue;
+    }
+    if (/[A-Za-z_]/.test(c)) {
+      let j = i, s = '';
+      while (j < n && /[A-Za-z0-9_.]/.test(src[j])) { s += src[j]; j++; }
+      // type suffix
+      if (src[j] === '$' || src[j] === '%' || src[j] === '!' || src[j] === '#' || src[j] === '&') {
+        s += src[j]; j++;
+      }
+      tokens.push({ type: 'ident', value: s });
+      i = j;
+      continue;
+    }
+    // multi-char operators
+    if (src.substr(i, 2) === '<>' ) { tokens.push({ type: 'op', value: '<>' }); i += 2; continue; }
+    if (src.substr(i, 2) === '<=') { tokens.push({ type: 'op', value: '<=' }); i += 2; continue; }
+    if (src.substr(i, 2) === '>=') { tokens.push({ type: 'op', value: '>=' }); i += 2; continue; }
+    if ('+-*/\\^()=,<>:;'.includes(c)) {
+      tokens.push({ type: 'op', value: c });
+      i++;
+      continue;
+    }
+    // unknown char - skip
+    i++;
+  }
+  return tokens;
+}
+
+// Keywords that act as operators inside expressions
+const WORD_OPS = new Set(['AND', 'OR', 'NOT', 'MOD', 'XOR', 'EQV', 'IMP']);
+
+// ---------- Expression Parser (recursive descent) ----------
+// Grammar (low to high precedence):
+// orExpr    -> andExpr (OR andExpr)*
+// andExpr   -> notExpr (AND notExpr)*
+// notExpr   -> NOT notExpr | relExpr
+// relExpr   -> addExpr ((= <> < > <= >=) addExpr)*
+// addExpr   -> mulExpr ((+ -) mulExpr)*
+// mulExpr   -> modExpr ((* /) modExpr)*
+// modExpr   -> intDiv (MOD intDiv)*
+// intDiv    -> unary (\ unary)*
+// unary     -> (+|-) unary | powExpr
+// powExpr   -> primary (^ unary)*
+// primary   -> number | string | ident['(' args ')'] | '(' orExpr ')'
+
+class ExprParser {
+  constructor(tokens, interp) {
+    this.toks = tokens;
+    this.pos = 0;
+    this.interp = interp; // reference to interpreter for variable/function lookup
+  }
+  peek() { return this.toks[this.pos]; }
+  next() { return this.toks[this.pos++]; }
+  atEnd() { return this.pos >= this.toks.length; }
+  isWordOp(word) {
+    const t = this.peek();
+    return t && t.type === 'ident' && t.value.toUpperCase() === word;
+  }
+
+  parse() {
+    const v = this.orExpr();
+    return v;
+  }
+  orExpr() {
+    let left = this.andExpr();
+    while (this.isWordOp('OR')) {
+      this.next();
+      const right = this.andExpr();
+      left = boolToNum(numToBool(left) || numToBool(right));
+    }
+    return left;
+  }
+  andExpr() {
+    let left = this.notExpr();
+    while (this.isWordOp('AND')) {
+      this.next();
+      const right = this.notExpr();
+      left = boolToNum(numToBool(left) && numToBool(right));
+    }
+    return left;
+  }
+  notExpr() {
+    if (this.isWordOp('NOT')) {
+      this.next();
+      const v = this.notExpr();
+      return boolToNum(!numToBool(v));
+    }
+    return this.relExpr();
+  }
+  relExpr() {
+    let left = this.addExpr();
+    const relOps = ['=', '<>', '<', '>', '<=', '>='];
+    while (this.peek() && this.peek().type === 'op' && relOps.includes(this.peek().value)) {
+      const op = this.next().value;
+      const right = this.addExpr();
+      left = applyRel(op, left, right);
+    }
+    return left;
+  }
+  addExpr() {
+    let left = this.mulExpr();
+    while (this.peek() && this.peek().type === 'op' && (this.peek().value === '+' || this.peek().value === '-')) {
+      const op = this.next().value;
+      const right = this.mulExpr();
+      if (op === '+') {
+        if (typeof left === 'string' || typeof right === 'string') left = toStr(left) + toStr(right);
+        else left = left + right;
+      } else {
+        left = toNum(left) - toNum(right);
+      }
+    }
+    return left;
+  }
+  mulExpr() {
+    let left = this.modExpr();
+    while (this.peek() && this.peek().type === 'op' && (this.peek().value === '*' || this.peek().value === '/')) {
+      const op = this.next().value;
+      const right = this.modExpr();
+      if (op === '*') { left = toNum(left) * toNum(right); }
+      else {
+        const divisor = toNum(right);
+        if (divisor === 0) throw new QBasicError('Division by zero');
+        left = toNum(left) / divisor;
+      }
+    }
+    return left;
+  }
+  modExpr() {
+    let left = this.intDivExpr();
+    while (this.isWordOp('MOD')) {
+      this.next();
+      const right = this.intDivExpr();
+      const divisor = Math.trunc(toNum(right));
+      if (divisor === 0) throw new QBasicError('Division by zero (MOD)');
+      left = Math.trunc(toNum(left)) % divisor;
+    }
+    return left;
+  }
+  intDivExpr() {
+    let left = this.unary();
+    while (this.peek() && this.peek().type === 'op' && this.peek().value === '\\') {
+      this.next();
+      const right = this.unary();
+      const divisor = Math.trunc(toNum(right));
+      if (divisor === 0) throw new QBasicError('Division by zero (\\)');
+      left = Math.trunc(Math.trunc(toNum(left)) / divisor);
+    }
+    return left;
+  }
+  unary() {
+    if (this.peek() && this.peek().type === 'op' && (this.peek().value === '-' || this.peek().value === '+')) {
+      const op = this.next().value;
+      const v = this.unary();
+      return op === '-' ? -toNum(v) : toNum(v);
+    }
+    return this.powExpr();
+  }
+  powExpr() {
+    let left = this.primary();
+    if (this.peek() && this.peek().type === 'op' && this.peek().value === '^') {
+      this.next();
+      const right = this.unary();
+      left = Math.pow(toNum(left), toNum(right));
+    }
+    return left;
+  }
+  primary() {
+    const t = this.peek();
+    if (!t) return 0;
+    if (t.type === 'number') { this.next(); return t.value; }
+    if (t.type === 'string') { this.next(); return t.value; }
+    if (t.type === 'op' && t.value === '(') {
+      this.next();
+      const v = this.orExpr();
+      if (this.peek() && this.peek().value === ')') this.next();
+      return v;
+    }
+    if (t.type === 'ident') {
+      this.next();
+      const name = t.value;
+      // function call or array access
+      if (this.peek() && this.peek().type === 'op' && this.peek().value === '(') {
+        this.next();
+        const args = [];
+        if (!(this.peek() && this.peek().value === ')')) {
+          args.push(this.orExpr());
+          while (this.peek() && this.peek().value === ',') {
+            this.next();
+            args.push(this.orExpr());
+          }
+        }
+        if (this.peek() && this.peek().value === ')') this.next();
+        return this.interp.callFunctionOrArray(name, args);
+      }
+      return this.interp.getVar(name);
+    }
+    // unknown - skip token to avoid infinite loop
+    this.next();
+    return 0;
+  }
+}
+
+function numToBool(v) { return toNum(v) !== 0; }
+function boolToNum(b) { return b ? -1 : 0; } // QBASIC TRUE = -1
+function toNum(v) { if (typeof v === 'string') { const f = parseFloat(v); return isNaN(f) ? 0 : f; } return v; }
+function toStr(v) {
+  if (typeof v === 'string') return v;
+  if (typeof v === 'number') {
+    if (Number.isInteger(v)) return v.toString();
+    // QBASIC prints positive numbers with a leading space normally; keep simple here
+    let s = parseFloat(v.toPrecision(10)).toString();
+    return s;
+  }
+  return String(v);
+}
+function applyRel(op, a, b) {
+  let res;
+  if (typeof a === 'string' || typeof b === 'string') {
+    const as = toStr(a), bs = toStr(b);
+    switch (op) {
+      case '=': res = as === bs; break;
+      case '<>': res = as !== bs; break;
+      case '<': res = as < bs; break;
+      case '>': res = as > bs; break;
+      case '<=': res = as <= bs; break;
+      case '>=': res = as >= bs; break;
+    }
+  } else {
+    const an = toNum(a), bn = toNum(b);
+    switch (op) {
+      case '=': res = an === bn; break;
+      case '<>': res = an !== bn; break;
+      case '<': res = an < bn; break;
+      case '>': res = an > bn; break;
+      case '<=': res = an <= bn; break;
+      case '>=': res = an >= bn; break;
+    }
+  }
+  return boolToNum(res);
+}
+
+function isStringVarName(name) { return name.endsWith('$'); }
+
+
+class Interpreter {
+  constructor(sourceCode, io) {
+    // io = { print(text), input(promptText, isString) -> returns value via callback/generator, cls() }
+    this.io = io;
+    this.vars = {};      // scalar variables
+    this.arrays = {};    // arrays: name -> {dims:[...], data:[...]}
+    this.lines = [];     // {raw, label, stmts:[{text}], ...}
+    this.labels = {};    // label/lineNumber -> line index
+    this.forStack = [];
+    this.doStack = [];
+    this.selectStack = [];
+    this.gosubStack = [];
+    this.ip = 0;
+    this.running = false;
+    this.pendingBranchTest = false;
+    this.dataValues = [];
+    this.dataPointer = 0;
+    this.userFuncs = {};
+    this.output = [];
+    this._preprocess(sourceCode);
+  }
+
+  // -------- Preprocessing: split into statements, find labels & block matches --------
+  _preprocess(src) {
+    const rawLines = src.replace(/\r\n/g, '\n').split('\n');
+    const stmts = [];
+    rawLines.forEach((rl, rawLineNo) => {
+      const srcLine = rawLineNo + 1; // 1-indexed, for error messages
+      let line = rl;
+      // strip full-line REM comments and inline ' comments (but not inside strings)
+      line = this._stripComment(line);
+      let trimmed = line.trim();
+      if (trimmed === '') return;
+
+      // detect leading line-number label e.g. "10 PRINT X"
+      let label = null;
+      let m = trimmed.match(/^(\d+)\s+(.*)$/);
+      if (m) { label = m[1]; trimmed = m[2].trim(); }
+      // detect "Label:" style
+      let m2 = trimmed.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*:\s*$/);
+      if (m2 && !label) { label = m2[1]; trimmed = ''; }
+      else {
+        let m3 = trimmed.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*:\s*(.+)$/);
+        // only treat as label if it isn't a keyword like ELSE: etc (rare) - simple heuristic
+        if (m3 && !label) { label = m3[1]; trimmed = m3[2].trim(); }
+      }
+
+      // A single physical line can contain multiple statements separated by ':'
+      // but IF...THEN single-line form uses ':' too for multiple actions after THEN.
+      // We split top-level ':' outside strings.
+      const parts = trimmed === '' ? [] : this._splitTopLevel(trimmed, ':');
+      if (parts.length === 0) {
+        stmts.push({ raw: '', label, index: stmts.length, srcLine });
+        if (label) this.labels[label.toUpperCase()] = stmts.length - 1;
+        return;
+      }
+      // if it's an IF ... THEN <stuff> single-line form, keep as ONE statement (don't split by ':')
+      const upperFirst = parts[0].trim().toUpperCase();
+      if (/^IF\b/.test(upperFirst) && / THEN /i.test(' ' + trimmed + ' ') && !/THEN\s*$/i.test(trimmed)) {
+        stmts.push({ raw: trimmed, label, index: stmts.length, srcLine });
+        if (label) this.labels[label.toUpperCase()] = stmts.length - 1;
+      } else {
+        parts.forEach((p, idx) => {
+          stmts.push({ raw: p.trim(), label: idx === 0 ? label : null, index: stmts.length, srcLine });
+          if (idx === 0 && label) this.labels[label.toUpperCase()] = stmts.length - 1;
+        });
+      }
+    });
+    this.lines = stmts;
+    this._matchBlocks();
+  }
+
+  _stripComment(line) {
+    let inStr = false;
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i];
+      if (c === '"') inStr = !inStr;
+      if (!inStr) {
+        if (c === "'") return line.substring(0, i);
+        if (line.substr(i, 3).toUpperCase() === 'REM' && (i === 0 || /\s/.test(line[i - 1])) &&
+            (i + 3 === line.length || /\s/.test(line[i + 3]))) {
+          return line.substring(0, i);
+        }
+      }
+    }
+    return line;
+  }
+
+  _splitTopLevel(str, sep) {
+    let parts = [];
+    let cur = '';
+    let inStr = false;
+    for (let i = 0; i < str.length; i++) {
+      const c = str[i];
+      if (c === '"') inStr = !inStr;
+      if (c === sep && !inStr) { parts.push(cur); cur = ''; }
+      else cur += c;
+    }
+    parts.push(cur);
+    return parts.map(s => s.trim()).filter(s => s !== '');
+  }
+
+  _kw(stmtRaw) {
+    const m = stmtRaw.match(/^([A-Za-z$]+)/);
+    return m ? m[1].toUpperCase() : '';
+  }
+
+  // Build matching indices for FOR/NEXT, WHILE/WEND, DO/LOOP, IF-block/END IF, SELECT/END SELECT
+  _matchBlocks() {
+    const stack = [];
+    this.blockInfo = {}; // index -> {type, matchIndex, branches?, ...}
+    for (let i = 0; i < this.lines.length; i++) {
+      const raw = this.lines[i].raw;
+      if (!raw) continue;
+      const upper = raw.toUpperCase();
+      const kw = this._kw(raw);
+
+      if (kw === 'FOR') {
+        stack.push({ type: 'FOR', idx: i });
+      } else if (kw === 'NEXT') {
+        const open = this._popType(stack, 'FOR');
+        if (open) { this.blockInfo[open.idx] = { type: 'FOR', matchIndex: i }; this.blockInfo[i] = { type: 'NEXT', matchIndex: open.idx }; }
+      } else if (kw === 'WHILE') {
+        stack.push({ type: 'WHILE', idx: i });
+      } else if (kw === 'WEND') {
+        const open = this._popType(stack, 'WHILE');
+        if (open) { this.blockInfo[open.idx] = { type: 'WHILE', matchIndex: i }; this.blockInfo[i] = { type: 'WEND', matchIndex: open.idx }; }
+      } else if (kw === 'DO') {
+        stack.push({ type: 'DO', idx: i });
+      } else if (kw === 'LOOP') {
+        const open = this._popType(stack, 'DO');
+        if (open) { this.blockInfo[open.idx] = { type: 'DO', matchIndex: i }; this.blockInfo[i] = { type: 'LOOP', matchIndex: open.idx }; }
+      } else if (kw === 'IF' && /THEN\s*$/i.test(raw)) {
+        stack.push({ type: 'IF', idx: i, branches: [i] });
+      } else if (kw === 'ELSEIF') {
+        const top = stack[stack.length - 1];
+        if (top && top.type === 'IF') top.branches.push(i);
+      } else if (kw === 'ELSE') {
+        const top = stack[stack.length - 1];
+        if (top && top.type === 'IF') top.branches.push(i);
+      } else if (upper === 'END IF' || kw === 'ENDIF') {
+        const open = this._popType(stack, 'IF');
+        if (open) {
+          const endIdx = i;
+          open.branches.forEach((bIdx, k) => {
+            const nextMarker = k + 1 < open.branches.length ? open.branches[k + 1] : endIdx;
+            this.blockInfo[bIdx] = { type: this._kw(this.lines[bIdx].raw) || 'IF', nextMarker, endIndex: endIdx };
+          });
+          this.blockInfo[endIdx] = { type: 'ENDIF', matchIndex: open.idx };
+        }
+      } else if (upper.startsWith('SELECT CASE')) {
+        stack.push({ type: 'SELECT', idx: i, branches: [] });
+      } else if (kw === 'CASE') {
+        const top = stack[stack.length - 1];
+        if (top && top.type === 'SELECT') top.branches.push(i);
+      } else if (upper === 'END SELECT') {
+        const open = this._popType(stack, 'SELECT');
+        if (open) {
+          const endIdx = i;
+          this.blockInfo[open.idx] = { type: 'SELECTCASE', endIndex: endIdx, firstBranch: open.branches[0] };
+          open.branches.forEach((bIdx, k) => {
+            const nextMarker = k + 1 < open.branches.length ? open.branches[k + 1] : endIdx;
+            this.blockInfo[bIdx] = { type: 'CASE', nextMarker, endIndex: endIdx };
+          });
+          this.blockInfo[endIdx] = { type: 'ENDSELECT', matchIndex: open.idx };
+        }
+      }
+    }
+  }
+  _popType(stack, type) {
+    for (let i = stack.length - 1; i >= 0; i--) {
+      if (stack[i].type === type) { return stack.splice(i, 1)[0]; }
+    }
+    return null;
+  }
+
+  // -------- Variable access --------
+  getVar(name) {
+    const key = name.toUpperCase();
+    if (key in this.vars) return this.vars[key];
+    return isStringVarName(key) ? '' : 0;
+  }
+  setVar(name, value) {
+    const key = name.toUpperCase();
+    this.vars[key] = isStringVarName(key) ? toStr(value) : toNum(value);
+  }
+
+  // -------- Generic lvalue helpers (handle both scalars and array elements) --------
+  _getValueOf(nameStr) {
+    const arrMatch = nameStr.match(/^([A-Za-z_][A-Za-z0-9_.$%!#&]*)\s*\((.*)\)$/);
+    if (arrMatch) {
+      const name = arrMatch[1].toUpperCase();
+      const idxs = this._splitTopLevel(arrMatch[2], ',').map(s => Math.trunc(toNum(this.evalExpr(s))));
+      return this._arrGet(name, idxs);
+    }
+    return this.getVar(nameStr);
+  }
+  _setValueOf(nameStr, value) {
+    const arrMatch = nameStr.match(/^([A-Za-z_][A-Za-z0-9_.$%!#&]*)\s*\((.*)\)$/);
+    if (arrMatch) {
+      const name = arrMatch[1].toUpperCase();
+      const idxs = this._splitTopLevel(arrMatch[2], ',').map(s => Math.trunc(toNum(this.evalExpr(s))));
+      if (!this.arrays[name]) this.arrays[name] = { dims: idxs.map(() => 10), data: [] };
+      this._arrSet(name, idxs, value);
+      return;
+    }
+    this.setVar(nameStr, value);
+  }
+
+  callFunctionOrArray(name, args) {
+    const upper = name.toUpperCase();
+    if (this.userFuncs && this.userFuncs[upper]) {
+      const fn = this.userFuncs[upper];
+      const saved = {};
+      fn.params.forEach((p, i) => {
+        const key = p.toUpperCase();
+        saved[key] = this.vars[key];
+        this.setVar(p, args[i]);
+      });
+      const result = this.evalExpr(fn.exprStr);
+      fn.params.forEach((p) => {
+        const key = p.toUpperCase();
+        if (saved[key] === undefined) delete this.vars[key]; else this.vars[key] = saved[key];
+      });
+      return result;
+    }
+    const evaluatedArgs = args; // already evaluated numbers/strings
+    switch (upper) {
+      case 'LEN': return toStr(evaluatedArgs[0]).length;
+      case 'LEFT$': return toStr(evaluatedArgs[0]).substring(0, toNum(evaluatedArgs[1]));
+      case 'RIGHT$': { const s = toStr(evaluatedArgs[0]); const n = toNum(evaluatedArgs[1]); return s.substring(Math.max(0, s.length - n)); }
+      case 'MID$': {
+        const s = toStr(evaluatedArgs[0]); const start = toNum(evaluatedArgs[1]);
+        const len = evaluatedArgs.length > 2 ? toNum(evaluatedArgs[2]) : s.length;
+        return s.substring(start - 1, start - 1 + len);
+      }
+      case 'UCASE$': return toStr(evaluatedArgs[0]).toUpperCase();
+      case 'LCASE$': return toStr(evaluatedArgs[0]).toLowerCase();
+      case 'STR$': { const v = toNum(evaluatedArgs[0]); return (v >= 0 ? ' ' : '') + toStr(v); }
+      case 'VAL': return toNum(parseFloat(toStr(evaluatedArgs[0])) || 0);
+      case 'CHR$': return String.fromCharCode(toNum(evaluatedArgs[0]));
+      case 'ASC': return toStr(evaluatedArgs[0]).charCodeAt(0);
+      case 'SPACE$': return ' '.repeat(toNum(evaluatedArgs[0]));
+      case 'STRING$': return String.fromCharCode(typeof evaluatedArgs[1] === 'string' ? evaluatedArgs[1].charCodeAt(0) : toNum(evaluatedArgs[1])).repeat(toNum(evaluatedArgs[0]));
+      case 'INSTR': {
+        if (evaluatedArgs.length === 2) return toStr(evaluatedArgs[0]).indexOf(toStr(evaluatedArgs[1])) + 1;
+        return toStr(evaluatedArgs[1]).indexOf(toStr(evaluatedArgs[2]), toNum(evaluatedArgs[0]) - 1) + 1;
+      }
+      case 'INT': return Math.floor(toNum(evaluatedArgs[0]));
+      case 'FIX': return Math.trunc(toNum(evaluatedArgs[0]));
+      case 'ABS': return Math.abs(toNum(evaluatedArgs[0]));
+      case 'SQR': return Math.sqrt(toNum(evaluatedArgs[0]));
+      case 'SGN': { const v = toNum(evaluatedArgs[0]); return v > 0 ? 1 : v < 0 ? -1 : 0; }
+      case 'RND': return Math.random();
+      case 'SIN': return Math.sin(toNum(evaluatedArgs[0]));
+      case 'COS': return Math.cos(toNum(evaluatedArgs[0]));
+      case 'TAN': return Math.tan(toNum(evaluatedArgs[0]));
+      case 'ATN': return Math.atan(toNum(evaluatedArgs[0]));
+      case 'LOG': return Math.log(toNum(evaluatedArgs[0]));
+      case 'EXP': return Math.exp(toNum(evaluatedArgs[0]));
+      case 'TIMER': return Math.floor(Date.now() / 1000) % 86400;
+      default: {
+        // array access
+        const arrKey = name.toUpperCase();
+        if (this.arrays[arrKey]) {
+          return this._arrGet(arrKey, evaluatedArgs.map(toNum));
+        }
+        return isStringVarName(arrKey) ? '' : 0;
+      }
+    }
+  }
+
+  _arrIndex(dims, idxs) {
+    // row-major flatten, each dim from 0..size (QBASIC DIM A(10) gives 11 elements: 0..10)
+    let flat = 0, mult = 1;
+    for (let d = dims.length - 1; d >= 0; d--) {
+      flat += idxs[d] * mult;
+      mult *= (dims[d] + 1);
+    }
+    return flat;
+  }
+  _arrGet(name, idxs) {
+    const arr = this.arrays[name];
+    const i = this._arrIndex(arr.dims, idxs);
+    const v = arr.data[i];
+    return v === undefined ? (isStringVarName(name) ? '' : 0) : v;
+  }
+  _arrSet(name, idxs, value) {
+    const arr = this.arrays[name];
+    const i = this._arrIndex(arr.dims, idxs);
+    arr.data[i] = isStringVarName(name) ? toStr(value) : toNum(value);
+  }
+
+  evalExpr(exprStr) {
+    const toks = tokenizeExpr(exprStr);
+    const parser = new ExprParser(toks, this);
+    return parser.parse();
+  }
+
+  // -------- Execution --------
+  async run(maxSteps = 2000000) {
+    this.running = true;
+    this.ip = 0;
+    let steps = 0;
+    try {
+      while (this.ip < this.lines.length && this.running) {
+        steps++;
+        if (steps > maxSteps) { this.io.print('\n[Program stopped: too many steps - possible infinite loop]\n'); break; }
+        const stmt = this.lines[this.ip];
+        try {
+          await this._execLine(stmt);
+        } catch (e) {
+          if (e && e.__qbEnd) throw e; // let normal END propagate untouched
+          const lineNo = stmt && stmt.srcLine ? stmt.srcLine : '?';
+          const rawText = stmt && stmt.raw ? stmt.raw : '';
+          const friendly = new Error('Line ' + lineNo + (rawText ? ' ("' + rawText + '")' : '') + ' — ' + (e && e.message ? e.message : String(e)));
+          friendly.__qbLine = lineNo;
+          throw friendly;
+        }
+      }
+    } catch (e) {
+      if (e && e.__qbEnd) {
+        // normal END
+      } else {
+        throw e;
+      }
+    }
+    this.running = false;
+  }
+  stop() { this.running = false; }
+
+  async _execLine(stmt) {
+    const raw = stmt.raw;
+    if (!raw) { this.ip++; return; }
+    const kw = this._kw(raw);
+    const info = this.blockInfo[stmt.index];
+
+    // Branch marker handling (IF/ELSEIF/ELSE/CASE/CASE ELSE)
+    if (kw === 'IF' && info && info.type === 'IF') {
+      // block-opening IF is only ever reached via normal top-down flow: always test it
+      const condStr = raw.replace(/^IF\s+/i, '').replace(/\s+THEN\s*$/i, '');
+      const cond = toNum(this.evalExpr(condStr)) !== 0;
+      if (cond) { this.ip = stmt.index + 1; }
+      else { this.pendingBranchTest = true; this.ip = info.nextMarker; }
+      return;
+    }
+    if (kw === 'ELSEIF' || (kw === 'ELSE' && info)) {
+      if (!this.pendingBranchTest) {
+        // reached by falling through after a previous true branch's body: skip the rest of the block
+        this.ip = info.endIndex + 1;
+        return;
+      }
+      this.pendingBranchTest = false;
+      if (kw === 'ELSE') { this.ip = stmt.index + 1; return; }
+      const condStr = raw.replace(/^ELSEIF\s+/i, '').replace(/\s+THEN\s*$/i, '');
+      const cond = toNum(this.evalExpr(condStr)) !== 0;
+      if (cond) { this.ip = stmt.index + 1; }
+      else { this.pendingBranchTest = true; this.ip = info.nextMarker; }
+      return;
+    }
+    if (kw === 'CASE') {
+      if (!this.pendingBranchTest) {
+        this.ip = info.endIndex + 1;
+        return;
+      }
+      this.pendingBranchTest = false;
+      const upperRaw = raw.toUpperCase();
+      if (upperRaw.startsWith('CASE ELSE')) {
+        this.ip = stmt.index + 1;
+        return;
+      }
+      const testVal = this.selectStack[this.selectStack.length - 1];
+      const listStr = raw.replace(/^CASE\s+/i, '');
+      const candidates = this._splitTopLevel(listStr, ',');
+      let matched = false;
+      for (const c of candidates) {
+        const cTrim = c.trim();
+        const m = cTrim.match(/^IS\s*(<=|>=|<>|<|>|=)\s*(.+)$/i);
+        if (m) {
+          const cv = this.evalExpr(m[2]);
+          if (toNum(applyRelCheck(m[1], testVal, cv))) { matched = true; break; }
+        } else if (/\bTO\b/i.test(cTrim)) {
+          const [lo, hi] = cTrim.split(/\bTO\b/i);
+          const lov = this.evalExpr(lo.trim()), hiv = this.evalExpr(hi.trim());
+          if (toNum(testVal) >= toNum(lov) && toNum(testVal) <= toNum(hiv)) { matched = true; break; }
+        } else {
+          const cv = this.evalExpr(cTrim);
+          if (typeof testVal === 'string' || typeof cv === 'string') { if (toStr(testVal) === toStr(cv)) { matched = true; break; } }
+          else if (toNum(testVal) === toNum(cv)) { matched = true; break; }
+        }
+      }
+      if (matched) this.ip = stmt.index + 1;
+      else { this.pendingBranchTest = true; this.ip = info.nextMarker; }
+      return;
+    }
+    if (kw === 'END' && raw.toUpperCase().trim() === 'END IF') { this.ip++; return; }
+    if (kw === 'END' && raw.toUpperCase().trim() === 'END SELECT') {
+      this.selectStack.pop();
+      this.ip++;
+      return;
+    }
+
+    await this._execStatement(raw, kw, stmt);
+  }
+
+  async _execStatement(raw, kw, stmt) {
+    switch (kw) {
+      case 'REM': this.ip++; return;
+      case 'CLS': this.io.cls(); this.ip++; return;
+      case 'END': throw { __qbEnd: true };
+      case 'STOP': throw { __qbEnd: true };
+      case 'SYSTEM': throw { __qbEnd: true };
+      case 'LET': {
+        this._doAssignment(raw.replace(/^LET\s+/i, ''));
+        this.ip++; return;
+      }
+      case 'DIM': { this._doDim(raw.replace(/^DIM\s+/i, '')); this.ip++; return; }
+      case 'PRINT': case '?': { await this._doPrint(raw.replace(/^(PRINT|\?)/i, '')); this.ip++; return; }
+      case 'INPUT': { await this._doInput(raw.replace(/^INPUT\s*/i, '')); this.ip++; return; }
+      case 'LINE': {
+        if (/^LINE\s+INPUT/i.test(raw)) {
+          await this._doLineInput(raw.replace(/^LINE\s+INPUT\s*/i, ''));
+        }
+        this.ip++; return;
+      }
+      case 'DEF': {
+        const dm = raw.match(/^DEF\s+(FN[A-Za-z0-9_.$%!#&]*)\s*\(([^)]*)\)\s*=\s*(.+)$/i);
+        if (dm) {
+          const fname = dm[1].toUpperCase();
+          const params = dm[2].trim() === '' ? [] : this._splitTopLevel(dm[2], ',').map(s => s.trim());
+          this.userFuncs[fname] = { params, exprStr: dm[3].trim() };
+        }
+        this.ip++; return;
+      }
+      case 'FOR': { this._doForInit(raw.replace(/^FOR\s+/i, ''), stmt.index); return; }
+      case 'NEXT': { this._doNext(stmt.index); return; }
+      case 'WHILE': {
+        const condStr = raw.replace(/^WHILE\s+/i, '');
+        const cond = toNum(this.evalExpr(condStr)) !== 0;
+        const info = this.blockInfo[stmt.index];
+        this.ip = cond ? stmt.index + 1 : info.matchIndex + 1;
+        return;
+      }
+      case 'WEND': { const info = this.blockInfo[stmt.index]; this.ip = info.matchIndex; return; }
+      case 'DO': {
+        const info = this.blockInfo[stmt.index];
+        const upper = raw.toUpperCase().trim();
+        if (upper === 'DO') { this.doStack.push({ idx: stmt.index }); this.ip = stmt.index + 1; return; }
+        const m = raw.match(/^DO\s+(WHILE|UNTIL)\s+(.*)$/i);
+        if (m) {
+          const cond = toNum(this.evalExpr(m[2])) !== 0;
+          const enter = m[1].toUpperCase() === 'WHILE' ? cond : !cond;
+          if (enter) { this.doStack.push({ idx: stmt.index }); this.ip = stmt.index + 1; }
+          else { this.ip = info.matchIndex + 1; }
+        } else { this.doStack.push({ idx: stmt.index }); this.ip = stmt.index + 1; }
+        return;
+      }
+      case 'LOOP': {
+        const info = this.blockInfo[stmt.index];
+        const upper = raw.toUpperCase().trim();
+        if (upper === 'LOOP') { this.ip = info.matchIndex; return; }
+        const m = raw.match(/^LOOP\s+(WHILE|UNTIL)\s+(.*)$/i);
+        if (m) {
+          const cond = toNum(this.evalExpr(m[2])) !== 0;
+          const goBack = m[1].toUpperCase() === 'WHILE' ? cond : !cond;
+          if (goBack) { this.ip = info.matchIndex; }
+          else { this.doStack.pop(); this.ip = stmt.index + 1; }
+        } else { this.ip = stmt.index + 1; }
+        return;
+      }
+      case 'EXIT': {
+        const upper = raw.toUpperCase().trim();
+        if (upper === 'EXIT FOR') {
+          const top = this.forStack.pop();
+          if (top) this.ip = this.blockInfo[top.forIdx].matchIndex + 1; else this.ip++;
+        } else if (upper === 'EXIT DO') {
+          const top = this.doStack.pop();
+          if (top) this.ip = this.blockInfo[top.idx].matchIndex + 1; else this.ip++;
+        } else this.ip++;
+        return;
+      }
+      case 'IF': { // single-line IF...THEN action [ELSE action]
+        await this._doSingleLineIf(raw);
+        return;
+      }
+      case 'GOTO': { const label = raw.replace(/^GOTO\s+/i, '').trim(); this.ip = this._resolveLabel(label); return; }
+      case 'GOSUB': { const label = raw.replace(/^GOSUB\s+/i, '').trim(); this.gosubStack.push(stmt.index + 1); this.ip = this._resolveLabel(label); return; }
+      case 'RETURN': {
+        if (this.gosubStack.length === 0) throw new Error('RETURN without a matching GOSUB');
+        this.ip = this.gosubStack.pop();
+        return;
+      }
+      case 'SELECT': {
+        const info = this.blockInfo[stmt.index];
+        const exprStr = raw.replace(/^SELECT\s+CASE\s+/i, '');
+        const val = this.evalExpr(exprStr);
+        this.selectStack.push(val);
+        this.pendingBranchTest = true;
+        this.ip = info.firstBranch !== undefined ? info.firstBranch : info.endIndex + 1;
+        return;
+      }
+      case 'DATA': { this.ip++; return; } // collected in a pre-pass below
+      case 'READ': { this._doRead(raw.replace(/^READ\s+/i, '')); this.ip++; return; }
+      case 'RESTORE': { this.dataPointer = 0; this.ip++; return; }
+      case 'RANDOMIZE': { this.ip++; return; }
+      case 'CONST': { this._doAssignment(raw.replace(/^CONST\s+/i, '')); this.ip++; return; }
+      case 'SWAP': {
+        const [a, b] = this._splitTopLevel(raw.replace(/^SWAP\s+/i, ''), ',');
+        const aName = a.trim(), bName = b.trim();
+        const va = this._getValueOf(aName), vb = this._getValueOf(bName);
+        this._setValueOf(aName, vb); this._setValueOf(bName, va);
+        this.ip++; return;
+      }
+      case 'LOCATE': { this.ip++; return; }
+      case 'COLOR': { this.ip++; return; }
+      case 'BEEP': { this.ip++; return; }
+      default: {
+        // bare assignment without LET: X = 5
+        if (/^[A-Za-z_][A-Za-z0-9_.$%!#&]*\s*(\(.*\))?\s*=/.test(raw)) {
+          this._doAssignment(raw);
+          this.ip++; return;
+        }
+        // unknown statement - skip
+        this.ip++; return;
+      }
+    }
+  }
+
+  _findEnclosing(fromIdx, type) {
+    // walk backward through blockInfo to find nearest unmatched opening of `type`
+    let depth = 0;
+    for (let i = fromIdx; i >= 0; i--) {
+      const info = this.blockInfo[i];
+      if (!info) continue;
+      if (info.type === type && info.matchIndex > i) {
+        if (depth === 0) return i;
+      }
+      if ((info.type === 'NEXT' && type === 'FOR') || (info.type === 'LOOP' && type === 'DO')) depth++;
+      if ((info.type === 'FOR' && type === 'FOR') || (info.type === 'DO' && type === 'DO')) { if (depth > 0) depth--; }
+    }
+    return fromIdx;
+  }
+
+  _resolveLabel(label) {
+    const key = label.toUpperCase();
+    if (key in this.labels) return this.labels[key];
+    throw new Error('Label not found: ' + label);
+  }
+
+  _doAssignment(str) {
+    const eqIdx = this._findTopLevelEquals(str);
+    let lhs = str.substring(0, eqIdx).trim();
+    let rhsStr = str.substring(eqIdx + 1).trim();
+    const val = this.evalExpr(rhsStr);
+    const arrMatch = lhs.match(/^([A-Za-z_][A-Za-z0-9_.$%!#&]*)\s*\((.*)\)$/);
+    if (arrMatch) {
+      const name = arrMatch[1].toUpperCase();
+      const idxs = this._splitTopLevel(arrMatch[2], ',').map(s => toNum(this.evalExpr(s)) - 0);
+      if (!this.arrays[name]) this.arrays[name] = { dims: idxs.map(() => 10), data: [] };
+      this._arrSet(name, idxs, val);
+    } else {
+      this.setVar(lhs, val);
+    }
+  }
+  _findTopLevelEquals(str) {
+    let inStr = false, depth = 0;
+    for (let i = 0; i < str.length; i++) {
+      const c = str[i];
+      if (c === '"') inStr = !inStr;
+      if (!inStr) {
+        if (c === '(') depth++;
+        if (c === ')') depth--;
+        if (c === '=' && depth === 0) return i;
+      }
+    }
+    return str.indexOf('=');
+  }
+
+  _doDim(str) {
+    const decls = this._splitTopLevel(str, ',');
+    for (const d of decls) {
+      const m = d.match(/^([A-Za-z_][A-Za-z0-9_.$%!#&]*)\s*\((.*)\)$/);
+      if (m) {
+        const name = m[1].toUpperCase();
+        const dims = this._splitTopLevel(m[2], ',').map(s => Math.trunc(toNum(this.evalExpr(s))));
+        this.arrays[name] = { dims, data: [] };
+      } else {
+        const name = d.trim().toUpperCase();
+        if (name) this.setVar(name, isStringVarName(name) ? '' : 0);
+      }
+    }
+  }
+
+  async _doPrint(str) {
+    str = str.trim();
+    if (str === '') { this.io.print('\n'); return; }
+    // split into segments by , and ; (top-level, respecting strings and parens)
+    const segments = [];
+    let cur = '', inStr = false, depth = 0;
+    let seps = [];
+    for (let i = 0; i < str.length; i++) {
+      const c = str[i];
+      if (c === '"') inStr = !inStr;
+      if (!inStr) {
+        if (c === '(') depth++;
+        if (c === ')') depth--;
+        if ((c === ',' || c === ';') && depth === 0) { segments.push(cur); seps.push(c); cur = ''; continue; }
+      }
+      cur += c;
+    }
+    segments.push(cur);
+    let out = '';
+    for (let i = 0; i < segments.length; i++) {
+      const seg = segments[i].trim();
+      if (seg !== '') {
+        const tabMatch = seg.match(/^TAB\s*\((.*)\)$/i);
+        if (tabMatch) {
+          const col = Math.trunc(toNum(this.evalExpr(tabMatch[1])));
+          const curLen = out.split('\n').pop().length;
+          if (col > curLen) out += ' '.repeat(col - curLen);
+        } else {
+          const v = this.evalExpr(seg);
+          if (typeof v === 'number') out += (v >= 0 ? ' ' : '') + toStr(v) + ' ';
+          else out += toStr(v);
+        }
+      }
+      if (i < seps.length) {
+        if (seps[i] === ',') {
+          const curLen = out.split('\n').pop().length;
+          const next = Math.ceil((curLen + 1) / 14) * 14;
+          out += ' '.repeat(Math.max(1, next - curLen));
+        }
+        // ';' means no separator added
+      }
+    }
+    // A trailing ';' or ',' at the very end of the PRINT statement suppresses the newline
+    const suppressNewline = /[;,]\s*$/.test(str);
+    if (!suppressNewline) out += '\n';
+    this.io.print(out);
+  }
+
+  async _doInput(str) {
+    let prompt = '';
+    let rest = str;
+    const m = rest.match(/^"((?:[^"]|)*)"\s*[;,]\s*(.*)$/);
+    if (m) { prompt = m[1]; rest = m[2]; }
+    const varNames = this._splitTopLevel(rest, ',');
+    for (const vname of varNames) {
+      const displayPrompt = prompt ? prompt + ' ' : '? ';
+      const answer = await this.io.input(displayPrompt);
+      const trimmedName = vname.trim();
+      const isStr = isStringVarName(trimmedName.replace(/\(.*\)$/, ''));
+      const val = isStr ? answer : (toNum(parseFloat(answer)) || 0);
+      this._setValueOf(trimmedName, val);
+      prompt = ''; // only show prompt once
+    }
+  }
+
+  async _doLineInput(str) {
+    let prompt = '';
+    let rest = str;
+    const m = rest.match(/^"((?:[^"]|)*)"\s*[;,]\s*(.*)$/);
+    if (m) { prompt = m[1]; rest = m[2]; }
+    const answer = await this.io.input(prompt ? prompt + ' ' : '');
+    this._setValueOf(rest.trim(), answer);
+  }
+
+  _doForInit(str, forIdx) {
+    const m = str.match(/^([A-Za-z_][A-Za-z0-9_.$%!#&]*)\s*=\s*(.+?)\s+TO\s+(.+?)(\s+STEP\s+(.+))?$/i);
+    const varName = m[1];
+    const start = toNum(this.evalExpr(m[2]));
+    const end = toNum(this.evalExpr(m[3]));
+    const step = m[5] ? toNum(this.evalExpr(m[5])) : 1;
+    this.setVar(varName, start);
+    const willRun = step >= 0 ? start <= end : start >= end;
+    if (willRun) {
+      this.forStack.push({ varName, end, step, forIdx });
+      this.ip = forIdx + 1;
+    } else {
+      // condition already fails on entry: skip the whole loop body, authentic QBASIC behavior
+      const info = this.blockInfo[forIdx];
+      this.ip = (info && info.matchIndex !== undefined) ? info.matchIndex + 1 : forIdx + 1;
+    }
+  }
+  _doNext(nextIdx) {
+    const top = this.forStack[this.forStack.length - 1];
+    if (!top) { this.ip = nextIdx + 1; return; }
+    const cur = toNum(this.getVar(top.varName)) + top.step;
+    this.setVar(top.varName, cur);
+    const cont = top.step >= 0 ? cur <= top.end : cur >= top.end;
+    if (cont) { this.ip = top.forIdx + 1; }
+    else { this.forStack.pop(); this.ip = nextIdx + 1; }
+  }
+
+  async _doSingleLineIf(raw) {
+    const m = raw.match(/^IF\s+(.+?)\s+THEN\s+(.*?)(?:\s+ELSE\s+(.*))?$/i);
+    if (!m) { this.ip++; return; }
+    const cond = toNum(this.evalExpr(m[1])) !== 0;
+    const action = cond ? m[2] : m[3];
+    if (!action) { this.ip++; return; }
+    const ifLineIndex = this.ip; // index of this IF statement, needed for GOSUB return address
+    // action may itself be multiple statements separated by ':'
+    const subStmts = this._splitTopLevel(action, ':');
+    for (const sub of subStmts) {
+      const subKw = this._kw(sub);
+      if (subKw === 'GOTO' || subKw === 'GOSUB' || subKw === 'RETURN' || subKw === 'EXIT') {
+        // these control-flow statements set this.ip themselves; respect it and stop
+        await this._execStatement(sub, subKw, { index: ifLineIndex });
+        return;
+      }
+      await this._execStatement(sub, subKw, { index: -1 });
+    }
+    this.ip = ifLineIndex + 1;
+  }
+
+  _doRead(str) {
+    const names = this._splitTopLevel(str, ',');
+    for (const n of names) {
+      const val = this.dataValues[this.dataPointer++];
+      this._setValueOf(n.trim(), val === undefined ? 0 : val);
+    }
+  }
+
+  collectData() {
+    for (const line of this.lines) {
+      if (this._kw(line.raw) === 'DATA') {
+        const items = this._splitTopLevel(line.raw.replace(/^DATA\s+/i, ''), ',');
+        for (let it of items) {
+          it = it.trim();
+          if (/^".*"$/.test(it)) this.dataValues.push(it.slice(1, -1));
+          else if (/^-?[0-9.]+$/.test(it)) this.dataValues.push(parseFloat(it));
+          else this.dataValues.push(it);
+        }
+      }
+    }
+  }
+}
+
+function applyRelCheck(op, a, b) {
+  return boolToNum((function () {
+    const an = toNum(a), bn = toNum(b);
+    switch (op) {
+      case '=': return an === bn;
+      case '<>': return an !== bn;
+      case '<': return an < bn;
+      case '>': return an > bn;
+      case '<=': return an <= bn;
+      case '>=': return an >= bn;
+    }
+  })());
+}
+
+
+/* ================= Syntax highlight helper ================= */
+const QB_KEYWORDS = ["PRINT","INPUT","LET","IF","THEN","ELSE","ELSEIF","END","FOR","TO","STEP","NEXT",
+"WHILE","WEND","DO","LOOP","UNTIL","GOTO","GOSUB","RETURN","DIM","AS","SELECT","CASE","REM","CLS",
+"DATA","READ","RESTORE","AND","OR","NOT","MOD","EXIT","SWAP","CONST","STOP","SYSTEM","TAB","DEF","FN",
+"LINE"];
+const QB_FUNCS = ["LEN","LEFT$","RIGHT$","MID$","UCASE$","LCASE$","STR$","VAL","CHR$","ASC","SPACE$",
+"STRING$","INSTR","INT","FIX","ABS","SQR","SGN","RND","SIN","COS","TAN","LOG","EXP"];
+function escapeHtml(s){
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+function hl(code){
+  const lines = code.replace(/^\n/,'').split("\n");
+  return lines.map(line=>{
+    let out = "";
+    let i = 0;
+    const n = line.length;
+    while(i<n){
+      const c = line[i];
+      if(c === "'"){ out += '<span class="cmt">'+escapeHtml(line.slice(i))+'</span>'; i = n; break; }
+      if(c === '"'){
+        let j = i+1;
+        while(j<n && line[j] !== '"') j++;
+        out += '<span class="str">'+escapeHtml(line.slice(i, j+1))+'</span>';
+        i = j+1; continue;
+      }
+      if(/[A-Za-z_]/.test(c)){
+        let j = i;
+        while(j<n && /[A-Za-z0-9_$]/.test(line[j])) j++;
+        const word = line.slice(i,j);
+        const upper = word.toUpperCase();
+        if(QB_KEYWORDS.includes(upper) || QB_FUNCS.includes(upper)){
+          out += '<span class="kw">'+escapeHtml(word)+'</span>';
+        } else out += escapeHtml(word);
+        i = j; continue;
+      }
+      out += escapeHtml(c); i++;
+    }
+    return out;
+  }).join("\n");
+}
+function codeBlock(code, id){
+  const safeId = id || ('cb'+Math.random().toString(36).slice(2,9));
+  return '<div class="codeblock" id="'+safeId+'">'+hl(code.trim())+'</div>'+
+    '<button class="try-btn" onclick="loadIntoEditor(document.getElementById(\''+safeId+'\').innerText)">&#9654; Try this in Code Editor</button>';
+}
+
+const CATEGORIES = [
+  "Getting Started","Variables & Data Types","Constants","Operators","Input & Output",
+  "Decision Making","Loops","Arrays","String Handling","User-Defined Functions",
+  "Subroutines & Program Flow"
+];
+
+/* ================= LEARN TOPICS ================= */
+const TOPICS = [
+{id:"intro", category:"Getting Started", difficulty:"beginner", title:"What is QBASIC?", body:()=>`
+<h1>What is QBASIC?<span class="path">Learn &rsaquo; Getting Started</span></h1>
+<p><b>QBASIC</b> stands for <b>Quick Beginners All-purpose Symbolic Instruction Code</b>. It is a simple,
+high-level programming language made by Microsoft, used to teach the basic ideas of programming
+using easy, English-like commands such as <code>PRINT</code>, <code>INPUT</code> and <code>LET</code>.</p>
+<div class="tip"><b>Why learn QBASIC?</b> It teaches the building blocks of programming — input,
+processing, and output — in the simplest possible way, before moving on to bigger languages.</div>
+<h2>Your first program</h2>
+${codeBlock(`REM My first QBASIC program
+PRINT "Hello, World!"
+PRINT "I am learning QBASIC."
+END`)}
+<p>Every program can end with <code>END</code>. Lines starting with <code>REM</code> or an apostrophe
+<code>'</code> are comments — QBASIC ignores them; they are only notes for humans.</p>
+`},
+
+{id:"charset", category:"Getting Started", difficulty:"beginner", title:"Character Set", body:()=>`
+<h1>Character Set<span class="path">Learn &rsaquo; Getting Started</span></h1>
+<p>The <b>character set</b> is the group of all valid symbols that QBASIC understands and accepts in a program.</p>
+<table><tr><th>Category</th><th>Examples</th></tr>
+<tr><td>Alphabets</td><td>A–Z, a–z</td></tr>
+<tr><td>Digits</td><td>0–9</td></tr>
+<tr><td>Special symbols</td><td>+ &nbsp; - &nbsp; * &nbsp; / &nbsp; = &nbsp; ( ) &nbsp; , &nbsp; . &nbsp; ; &nbsp; : &nbsp; " &nbsp; ' &nbsp; $ &nbsp; % &nbsp; # &nbsp; ! &nbsp; &amp; &nbsp; &lt; &gt; &nbsp; _ &nbsp; space</td></tr>
+</table>
+<div class="tip">Just like English needs letters and punctuation, QBASIC needs its own set of letters, digits
+and symbols to write program instructions.</div>
+`},
+
+{id:"variables", category:"Variables & Data Types", difficulty:"beginner", title:"Variables & Naming Rules", body:()=>`
+<h1>Variables &amp; Naming Rules<span class="path">Learn &rsaquo; Variables &amp; Data Types</span></h1>
+<p>A <b>variable</b> is a name given to a memory location that stores a value — and that value can
+<b>change</b> while the program runs. Think of a variable as a labelled box: the label (name) stays the
+same, but what's inside the box can change.</p>
+${codeBlock(`A = 10
+PRINT A
+A = 20
+PRINT A`)}
+<h2>Rules for naming a variable</h2>
+<table><tr><th>Rule</th><th>Example</th></tr>
+<tr><td>Must start with a letter (not a number)</td><td><code>Num1</code> valid, <code>1Num</code> invalid</td></tr>
+<tr><td>Only letters, digits and underscore allowed — no spaces or symbols</td><td><code>Student_Name</code></td></tr>
+<tr><td>Cannot be a QBASIC keyword</td><td><code>PRINT</code> cannot be used as a variable name</td></tr>
+<tr><td>Case does not matter</td><td><code>Marks</code> and <code>MARKS</code> are the same variable</td></tr>
+<tr><td>A special ending symbol shows the data type</td><td><code>Name$</code> (string), <code>Age%</code> (integer)</td></tr>
+</table>
+`},
+
+{id:"datatypes", category:"Variables & Data Types", difficulty:"beginner", title:"Numeric & String Variables", body:()=>`
+<h1>Numeric &amp; String Variables<span class="path">Learn &rsaquo; Variables &amp; Data Types</span></h1>
+<h2>Numeric variables</h2>
+<p>Store numbers, used for calculation.</p>
+${codeBlock(`Age% = 15
+Price! = 99.5
+PRINT Age%
+PRINT Price!`)}
+<table><tr><th>Type</th><th>Suffix</th><th>Example</th></tr>
+<tr><td>Integer</td><td>%</td><td>Marks% = 90</td></tr>
+<tr><td>Long integer</td><td>&amp;</td><td>Roll&amp; = 123456</td></tr>
+<tr><td>Single precision</td><td>!</td><td>Height! = 5.6</td></tr>
+<tr><td>Double precision</td><td>#</td><td>Pi# = 3.14159265</td></tr>
+</table>
+<h2>String variables</h2>
+<p>Store text — always end with <code>$</code>, and text values are written inside double quotes.</p>
+${codeBlock(`Name$ = "Ravi"
+City$ = "Kathmandu"
+PRINT Name$; " lives in "; City$`)}
+<div class="tip"><b>Quick trick:</b> Numeric variable → for counting/calculating. String variable → for
+words/names.</div>
+`},
+
+{id:"constants", category:"Constants", difficulty:"beginner", title:"Constants", body:()=>`
+<h1>Constants<span class="path">Learn &rsaquo; Constants</span></h1>
+<p>A <b>constant</b> is a fixed value that does <b>not</b> change while the program runs — the opposite
+of a variable.</p>
+<h2>Numeric constant</h2>
+${codeBlock(`100
+3.14
+-25`)}
+<p>Rules: no commas (write 1000, not 1,000); can be positive, negative, whole or decimal.</p>
+<h2>String constant</h2>
+${codeBlock(`"Hello"
+"Nepal"
+"Programming"`)}
+<h2>Named constants with CONST</h2>
+${codeBlock(`CONST PI = 3.14159
+Radius = 5
+PRINT "Area ="; PI * Radius * Radius`)}
+<div class="tip"><b>Remember:</b> Constant = a fixed price tag that never changes. Variable = a price tag
+that can be updated any time.</div>
+`},
+
+{id:"operators", category:"Operators", difficulty:"intermediate", title:"Operators", body:()=>`
+<h1>Operators<span class="path">Learn &rsaquo; Operators</span></h1>
+<p>Operators are symbols that perform an operation on variables and constants.</p>
+<h2>Arithmetic operators</h2>
+<table><tr><th>Operator</th><th>Meaning</th><th>Example</th><th>Result</th></tr>
+<tr><td>+</td><td>Addition</td><td>5+3</td><td>8</td></tr>
+<tr><td>-</td><td>Subtraction</td><td>5-3</td><td>2</td></tr>
+<tr><td>*</td><td>Multiplication</td><td>5*3</td><td>15</td></tr>
+<tr><td>/</td><td>Division</td><td>6/3</td><td>2</td></tr>
+<tr><td>^</td><td>Power</td><td>2^3</td><td>8</td></tr>
+<tr><td>MOD</td><td>Remainder</td><td>7 MOD 2</td><td>1</td></tr>
+<tr><td>\\</td><td>Integer division</td><td>7\\2</td><td>3</td></tr>
+</table>
+<h2>Relational operators (used inside IF conditions)</h2>
+<table><tr><th>Operator</th><th>Meaning</th></tr>
+<tr><td>=</td><td>Equal to</td></tr><tr><td>&lt;&gt;</td><td>Not equal to</td></tr>
+<tr><td>&lt;</td><td>Less than</td></tr><tr><td>&gt;</td><td>Greater than</td></tr>
+<tr><td>&lt;=</td><td>Less than or equal to</td></tr><tr><td>&gt;=</td><td>Greater than or equal to</td></tr>
+</table>
+<h2>Logical operators</h2>
+<table><tr><th>Operator</th><th>Meaning</th></tr>
+<tr><td>AND</td><td>True only if both conditions are true</td></tr>
+<tr><td>OR</td><td>True if at least one condition is true</td></tr>
+<tr><td>NOT</td><td>Reverses the condition</td></tr></table>
+${codeBlock(`INPUT "Enter age"; Age
+IF Age >= 18 AND Age <= 60 THEN
+  PRINT "Working age"
+ELSE
+  PRINT "Not working age"
+END IF`)}
+`},
+
+{id:"input", category:"Input & Output", difficulty:"beginner", title:"PRINT & INPUT statements", body:()=>`
+<h1>PRINT and INPUT<span class="path">Learn &rsaquo; Input &amp; Output</span></h1>
+<p><code>PRINT</code> displays output on screen. <code>INPUT</code> asks the user to type a value while
+the program runs, and stores it inside a variable.</p>
+${codeBlock(`INPUT "Enter your name"; Name$
+INPUT "Enter your age"; Age
+PRINT "Hello "; Name$; ", you are "; Age; "years old"`)}
+<div class="tip"><code>;</code> after a PRINT item keeps the cursor on the same line.
+<code>,</code> moves to the next print-zone (14 columns). Nothing after the last item starts a new line.</div>
+<h2>LINE INPUT</h2>
+<p>Ordinary <code>INPUT</code> stops reading at a comma. <code>LINE INPUT</code> reads the whole line
+of text, including commas — useful for sentences or addresses.</p>
+${codeBlock(`LINE INPUT "Type a sentence"; S$
+PRINT "You typed: "; S$`)}
+`},
+
+{id:"ifelse", category:"Decision Making", difficulty:"intermediate", title:"IF...THEN...ELSE", body:()=>`
+<h1>IF...THEN...ELSE<span class="path">Learn &rsaquo; Decision Making</span></h1>
+<p>Used to make a decision — run one block of code if a condition is true, another if it is false.</p>
+${codeBlock(`INPUT "Enter marks"; M
+IF M >= 80 THEN
+  PRINT "Grade A"
+ELSEIF M >= 60 THEN
+  PRINT "Grade B"
+ELSEIF M >= 40 THEN
+  PRINT "Grade C"
+ELSE
+  PRINT "Fail"
+END IF`)}
+<p>A short single-line form is also allowed:</p>
+${codeBlock(`IF X > 5 THEN PRINT "big" ELSE PRINT "small"`)}
+`},
+
+{id:"selectcase", category:"Decision Making", difficulty:"intermediate", title:"SELECT CASE", body:()=>`
+<h1>SELECT CASE<span class="path">Learn &rsaquo; Decision Making</span></h1>
+<p><code>SELECT CASE</code> is a cleaner way to check one variable against many possible values, instead
+of writing many ELSEIF statements.</p>
+${codeBlock(`INPUT "Enter day number (1-7)"; D
+SELECT CASE D
+  CASE 1
+    PRINT "Sunday"
+  CASE 2, 3
+    PRINT "Monday or Tuesday"
+  CASE 4 TO 6
+    PRINT "Wed, Thu or Fri"
+  CASE ELSE
+    PRINT "Saturday / Invalid"
+END SELECT`)}
+`},
+
+{id:"forloop", category:"Loops", difficulty:"intermediate", title:"FOR...NEXT Loop", body:()=>`
+<h1>FOR...NEXT Loop<span class="path">Learn &rsaquo; Loops</span></h1>
+<p>A loop repeats a set of instructions a fixed number of times.</p>
+${codeBlock(`FOR i = 1 TO 5
+  PRINT i
+NEXT i`)}
+<p>Use <code>STEP</code> to change how much the counter increases (or decreases) each time:</p>
+${codeBlock(`FOR i = 10 TO 1 STEP -2
+  PRINT i
+NEXT i`)}
+<div class="tip">A loop inside another loop is called a <b>nested loop</b> — very useful for
+multiplication tables and patterns.</div>
+${codeBlock(`FOR i = 1 TO 3
+  FOR j = 1 TO 3
+    PRINT i; "*"; j; "="; i*j
+  NEXT j
+NEXT i`)}
+`},
+
+{id:"whiledo", category:"Loops", difficulty:"intermediate", title:"WHILE...WEND and DO...LOOP", body:()=>`
+<h1>WHILE...WEND &amp; DO...LOOP<span class="path">Learn &rsaquo; Loops</span></h1>
+<p>These loops repeat <b>while a condition is true</b>, instead of a fixed number of times — useful
+when you don't know in advance how many times to repeat.</p>
+${codeBlock(`i = 1
+WHILE i <= 5
+  PRINT i
+  i = i + 1
+WEND`)}
+${codeBlock(`i = 1
+DO UNTIL i > 5
+  PRINT i
+  i = i + 1
+LOOP`)}
+<p><code>EXIT FOR</code> and <code>EXIT DO</code> let you break out of a loop early.</p>
+`},
+
+{id:"arrays", category:"Arrays", difficulty:"advanced", title:"Arrays (DIM)", body:()=>`
+<h1>Arrays<span class="path">Learn &rsaquo; Arrays</span></h1>
+<p>An <b>array</b> stores many values of the same type under a single name, accessed using an index
+number. Declared using <code>DIM</code>.</p>
+${codeBlock(`DIM Marks(5)
+FOR i = 1 TO 5
+  INPUT "Enter marks"; Marks(i)
+NEXT i
+FOR i = 1 TO 5
+  PRINT Marks(i)
+NEXT i`)}
+<div class="tip">Think of an array as a row of numbered lockers — one name (<code>Marks</code>) but many
+compartments (<code>Marks(1)</code>, <code>Marks(2)</code>, ...).</div>
+`},
+
+{id:"strfuncs", category:"String Handling", difficulty:"advanced", title:"String Functions", body:()=>`
+<h1>String Functions<span class="path">Learn &rsaquo; String Handling</span></h1>
+<table><tr><th>Function</th><th>What it does</th><th>Example</th></tr>
+<tr><td>LEN(s$)</td><td>Length of string</td><td>LEN("Nepal") &rarr; 5</td></tr>
+<tr><td>LEFT$(s$,n)</td><td>Leftmost n characters</td><td>LEFT$("QBASIC",2) &rarr; "QB"</td></tr>
+<tr><td>RIGHT$(s$,n)</td><td>Rightmost n characters</td><td>RIGHT$("QBASIC",3) &rarr; "SIC"</td></tr>
+<tr><td>MID$(s$,p,n)</td><td>n characters starting at position p</td><td>MID$("QBASIC",2,3) &rarr; "BAS"</td></tr>
+<tr><td>UCASE$/LCASE$</td><td>Convert case</td><td>UCASE$("hi") &rarr; "HI"</td></tr>
+<tr><td>VAL(s$)</td><td>Convert string to number</td><td>VAL("25") &rarr; 25</td></tr>
+<tr><td>STR$(n)</td><td>Convert number to string</td><td>STR$(25) &rarr; " 25"</td></tr>
+<tr><td>INSTR(s$,find$)</td><td>Position of a substring</td><td>INSTR("Hello","ll") &rarr; 3</td></tr>
+</table>
+${codeBlock(`INPUT "Enter a word"; W$
+FOR i = LEN(W$) TO 1 STEP -1
+  R$ = R$ + MID$(W$, i, 1)
+NEXT i
+IF W$ = R$ THEN PRINT "Palindrome" ELSE PRINT "Not palindrome"`)}
+`},
+
+{id:"mathfuncs", category:"Operators", difficulty:"advanced", title:"Built-in Math Functions", body:()=>`
+<h1>Built-in Math Functions<span class="path">Learn &rsaquo; Operators</span></h1>
+<table><tr><th>Function</th><th>Meaning</th><th>Example</th></tr>
+<tr><td>ABS(n)</td><td>Absolute value</td><td>ABS(-5) &rarr; 5</td></tr>
+<tr><td>INT(n)</td><td>Rounds down to whole number</td><td>INT(4.7) &rarr; 4</td></tr>
+<tr><td>SQR(n)</td><td>Square root</td><td>SQR(16) &rarr; 4</td></tr>
+<tr><td>SGN(n)</td><td>Sign of number (-1,0,1)</td><td>SGN(-9) &rarr; -1</td></tr>
+<tr><td>RND</td><td>Random number between 0 and 1</td><td>RND</td></tr>
+</table>
+`},
+
+{id:"deffn", category:"User-Defined Functions", difficulty:"advanced", title:"DEF FN — Your Own Functions", body:()=>`
+<h1>DEF FN — User-Defined Functions<span class="path">Learn &rsaquo; User-Defined Functions</span></h1>
+<p>QBASIC lets you define your own reusable single-line function using <code>DEF FN</code>. This avoids
+repeating the same formula again and again.</p>
+${codeBlock(`DEF FNSquare (x) = x * x
+DEF FNCube (x) = x * x * x
+
+PRINT FNSquare(5)
+PRINT FNCube(3)`)}
+<p>A function can take more than one parameter:</p>
+${codeBlock(`DEF FNArea (l, b) = l * b
+INPUT "Length"; L
+INPUT "Breadth"; B
+PRINT "Area ="; FNArea(L, B)`)}
+<div class="tip">Function names must start with <code>FN</code> — this is how QBASIC tells a user-defined
+function apart from a variable or built-in function.</div>
+`},
+
+{id:"gotogosub", category:"Subroutines & Program Flow", difficulty:"advanced", title:"GOTO and GOSUB...RETURN", body:()=>`
+<h1>GOTO &amp; GOSUB...RETURN<span class="path">Learn &rsaquo; Subroutines &amp; Program Flow</span></h1>
+<p><code>GOTO</code> jumps straight to a labelled line. <code>GOSUB</code> jumps to a labelled
+subroutine and <code>RETURN</code> comes back to where it was called from.</p>
+${codeBlock(`PRINT "Start"
+GOSUB Greet
+PRINT "End"
+END
+Greet:
+  PRINT "Hello from the subroutine!"
+  RETURN`)}
+<div class="tip">Modern style favours IF/FOR/WHILE over GOTO, but it's still useful to recognise and
+use GOTO/GOSUB when reading or writing classic BASIC-style code.</div>
+`},
+
+{id:"dataread", category:"Subroutines & Program Flow", difficulty:"advanced", title:"DATA & READ", body:()=>`
+<h1>DATA &amp; READ<span class="path">Learn &rsaquo; Subroutines &amp; Program Flow</span></h1>
+<p><code>DATA</code> stores a fixed list of values inside the program itself. <code>READ</code> pulls
+values from that list, one at a time, into variables.</p>
+${codeBlock(`FOR i = 1 TO 3
+  READ Name$, Marks
+  PRINT Name$; " scored "; Marks
+NEXT i
+DATA "Asha", 88
+DATA "Bikash", 76
+DATA "Chitra", 92`)}
+<p><code>RESTORE</code> resets the reading position back to the first DATA item.</p>
+`},
+
+{id:"debugging", category:"Subroutines & Program Flow", difficulty:"advanced", title:"Debugging & Common Errors", body:()=>`
+<h1>Debugging &amp; Common Errors<span class="path">Learn &rsaquo; Subroutines &amp; Program Flow</span></h1>
+<table><tr><th>Symptom</th><th>Likely cause</th></tr>
+<tr><td>Program never stops (infinite loop)</td><td>The loop's condition or counter never changes
+inside the loop body</td></tr>
+<tr><td>"Prime" printed for every number</td><td>Forgot to reset a flag variable, or used <code>=</code> instead of comparing correctly</td></tr>
+<tr><td>Wrong spacing in output</td><td>Mixing up <code>;</code> and <code>,</code> in PRINT</td></tr>
+<tr><td>Array shows unexpected values</td><td>Loop range doesn't match the size given to DIM</td></tr>
+<tr><td>IF block does nothing</td><td>Missing <code>END IF</code>, or THEN followed directly by code
+on the same line without meaning to start a block</td></tr>
+</table>
+<div class="tip"><b>Habit worth building:</b> add a temporary <code>PRINT</code> statement to see the
+value of a variable at a key point — this is the single most useful debugging trick in any language.</div>
+`},
+];
+
+/* ================= EXAMPLES LIBRARY ================= */
+const EXAMPLES = [
+{difficulty:"beginner", category:"Getting Started", title:"Hello, World!", desc:"Your very first QBASIC program.", code:
+`PRINT "Hello, World!"
+PRINT "Welcome to QBASIC"`},
+
+{difficulty:"beginner", category:"Operators", title:"Add two numbers", desc:"Simple arithmetic with PRINT.", code:
+`A = 12
+B = 8
+PRINT "Sum ="; A + B`},
+
+{difficulty:"beginner", category:"Input & Output", title:"Area of a rectangle", desc:"Using INPUT and a formula.", code:
+`INPUT "Enter length"; L
+INPUT "Enter breadth"; B
+Area = L * B
+PRINT "Area ="; Area`},
+
+{difficulty:"beginner", category:"Input & Output", title:"LINE INPUT — full sentence", desc:"Reads an entire line, commas included.", code:
+`LINE INPUT "Type a full sentence"; S$
+PRINT "You typed: "; S$`},
+
+{difficulty:"beginner", category:"Operators", title:"Simple interest", desc:"SI = (P*R*T)/100", code:
+`INPUT "Principal"; P
+INPUT "Rate"; R
+INPUT "Time"; T
+SI = (P * R * T) / 100
+PRINT "Simple Interest ="; SI`},
+
+{difficulty:"beginner", category:"Decision Making", title:"Even or odd", desc:"Uses MOD and IF.", code:
+`INPUT "Enter a number"; N
+IF N MOD 2 = 0 THEN
+  PRINT N; "is Even"
+ELSE
+  PRINT N; "is Odd"
+END IF`},
+
+{difficulty:"beginner", category:"Decision Making", title:"Biggest of two numbers", desc:"Basic comparison.", code:
+`INPUT "Enter first number"; A
+INPUT "Enter second number"; B
+IF A > B THEN
+  PRINT A; "is bigger"
+ELSE
+  PRINT B; "is bigger"
+END IF`},
+
+{difficulty:"intermediate", category:"Decision Making", title:"Biggest of three numbers", desc:"Nested comparisons.", code:
+`INPUT "Enter A"; A
+INPUT "Enter B"; B
+INPUT "Enter C"; C
+IF A >= B AND A >= C THEN
+  PRINT A; "is the biggest"
+ELSEIF B >= A AND B >= C THEN
+  PRINT B; "is the biggest"
+ELSE
+  PRINT C; "is the biggest"
+END IF`},
+
+{difficulty:"intermediate", category:"Decision Making", title:"Grade calculator", desc:"IF...ELSEIF...ELSE chain.", code:
+`INPUT "Enter marks"; M
+IF M >= 80 THEN
+  PRINT "Grade A"
+ELSEIF M >= 60 THEN
+  PRINT "Grade B"
+ELSEIF M >= 40 THEN
+  PRINT "Grade C"
+ELSE
+  PRINT "Fail"
+END IF`},
+
+{difficulty:"intermediate", category:"Loops", title:"Sum of first N natural numbers", desc:"Your first FOR loop.", code:
+`INPUT "Enter N"; N
+Total = 0
+FOR i = 1 TO N
+  Total = Total + i
+NEXT i
+PRINT "Sum ="; Total`},
+
+{difficulty:"intermediate", category:"Loops", title:"Multiplication table", desc:"FOR loop with user input.", code:
+`INPUT "Enter a number"; N
+FOR i = 1 TO 10
+  PRINT N; "*"; i; "="; N * i
+NEXT i`},
+
+{difficulty:"intermediate", category:"Loops", title:"Factorial of a number", desc:"Multiplying inside a loop.", code:
+`INPUT "Enter a number"; N
+Fact = 1
+FOR i = 1 TO N
+  Fact = Fact * i
+NEXT i
+PRINT "Factorial ="; Fact`},
+
+{difficulty:"intermediate", category:"Loops", title:"Sum of digits", desc:"Uses MOD and integer division.", code:
+`INPUT "Enter a number"; N
+Total = 0
+Temp = N
+DO UNTIL Temp = 0
+  Digit = Temp MOD 10
+  Total = Total + Digit
+  Temp = Temp \\ 10
+LOOP
+PRINT "Sum of digits ="; Total`},
+
+{difficulty:"intermediate", category:"Loops", title:"Reverse a number", desc:"DO UNTIL with MOD.", code:
+`INPUT "Enter a number"; N
+Temp = N
+DO UNTIL Temp = 0
+  Digit = Temp MOD 10
+  Rev = Rev * 10 + Digit
+  Temp = Temp \\ 10
+LOOP
+PRINT "Reversed ="; Rev`},
+
+{difficulty:"advanced", category:"Loops", title:"Palindrome number check", desc:"Compare number with its reverse.", code:
+`INPUT "Enter a number"; N
+Temp = N
+DO UNTIL Temp = 0
+  Digit = Temp MOD 10
+  Rev = Rev * 10 + Digit
+  Temp = Temp \\ 10
+LOOP
+IF N = Rev THEN
+  PRINT "Palindrome"
+ELSE
+  PRINT "Not a palindrome"
+END IF`},
+
+{difficulty:"advanced", category:"Loops", title:"Prime number check", desc:"A widely-used interview-style program.", code:
+`INPUT "Enter a number"; N
+IsPrime = 1
+IF N < 2 THEN IsPrime = 0
+FOR i = 2 TO N - 1
+  IF N MOD i = 0 THEN IsPrime = 0
+NEXT i
+IF IsPrime = 1 THEN
+  PRINT N; "is Prime"
+ELSE
+  PRINT N; "is not Prime"
+END IF`},
+
+{difficulty:"advanced", category:"Loops", title:"Armstrong number check", desc:"Sum of cubes of digits.", code:
+`INPUT "Enter a 3-digit number"; N
+Temp = N
+DO UNTIL Temp = 0
+  Digit = Temp MOD 10
+  Total = Total + Digit ^ 3
+  Temp = Temp \\ 10
+LOOP
+IF Total = N THEN
+  PRINT N; "is an Armstrong number"
+ELSE
+  PRINT N; "is not an Armstrong number"
+END IF`},
+
+{difficulty:"advanced", category:"Loops", title:"Fibonacci series", desc:"Generate N terms.", code:
+`INPUT "How many terms"; N
+A = 0: B = 1
+FOR i = 1 TO N
+  PRINT A;
+  C = A + B
+  A = B
+  B = C
+NEXT i`},
+
+{difficulty:"advanced", category:"String Handling", title:"String palindrome (MID$)", desc:"Reverse a word using MID$.", code:
+`INPUT "Enter a word"; W$
+FOR i = LEN(W$) TO 1 STEP -1
+  R$ = R$ + MID$(W$, i, 1)
+NEXT i
+IF W$ = R$ THEN
+  PRINT "Palindrome"
+ELSE
+  PRINT "Not palindrome"
+END IF`},
+
+{difficulty:"advanced", category:"Arrays", title:"Largest element in an array", desc:"DIM + FOR loop.", code:
+`DIM A(5)
+FOR i = 1 TO 5
+  INPUT "Enter number"; A(i)
+NEXT i
+Largest = A(1)
+FOR i = 2 TO 5
+  IF A(i) > Largest THEN Largest = A(i)
+NEXT i
+PRINT "Largest ="; Largest`},
+
+{difficulty:"advanced", category:"Arrays", title:"Bubble sort", desc:"Sort an array of numbers.", code:
+`DIM A(5)
+FOR i = 1 TO 5
+  INPUT "Enter number"; A(i)
+NEXT i
+FOR i = 1 TO 4
+  FOR j = 1 TO 5 - i
+    IF A(j) > A(j+1) THEN
+      SWAP A(j), A(j+1)
+    END IF
+  NEXT j
+NEXT i
+PRINT "Sorted order:"
+FOR i = 1 TO 5
+  PRINT A(i)
+NEXT i`},
+
+{difficulty:"advanced", category:"Operators", title:"Leap year check", desc:"Uses AND / OR logical operators.", code:
+`INPUT "Enter a year"; Y
+IF (Y MOD 4 = 0 AND Y MOD 100 <> 0) OR (Y MOD 400 = 0) THEN
+  PRINT Y; "is a Leap Year"
+ELSE
+  PRINT Y; "is not a Leap Year"
+END IF`},
+
+{difficulty:"advanced", category:"Decision Making", title:"Simple calculator (SELECT CASE)", desc:"+, -, *, / using SELECT CASE.", code:
+`INPUT "Enter first number"; A
+INPUT "Enter operator (+,-,*,/)"; Op$
+INPUT "Enter second number"; B
+SELECT CASE Op$
+  CASE "+"
+    PRINT A + B
+  CASE "-"
+    PRINT A - B
+  CASE "*"
+    PRINT A * B
+  CASE "/"
+    PRINT A / B
+  CASE ELSE
+    PRINT "Invalid operator"
+END SELECT`},
+
+{difficulty:"intermediate", category:"Operators", title:"Swap two numbers (no third variable)", desc:"Uses arithmetic trick.", code:
+`INPUT "Enter A"; A
+INPUT "Enter B"; B
+A = A + B
+B = A - B
+A = A - B
+PRINT "A ="; A
+PRINT "B ="; B`},
+
+{difficulty:"advanced", category:"User-Defined Functions", title:"DEF FN — area of a circle", desc:"Reusable formula with DEF FN.", code:
+`DEF FNArea (r) = 3.14159 * r * r
+INPUT "Enter radius"; R
+PRINT "Area ="; FNArea(R)`},
+
+{difficulty:"advanced", category:"Subroutines & Program Flow", title:"DATA & READ — student list", desc:"Reading built-in data.", code:
+`FOR i = 1 TO 3
+  READ Name$, Marks
+  PRINT Name$; " scored "; Marks
+NEXT i
+DATA "Asha", 88
+DATA "Bikash", 76
+DATA "Chitra", 92`},
+];
+
+/* ================= PRACTICE PROBLEMS ================= */
+const PRACTICE = [
+{difficulty:"beginner", category:"Operators", title:"Sum, difference, product, quotient", statement:
+"Write a program to input two numbers and print their sum, difference, product and quotient.",
+starter:`INPUT "Enter first number"; A
+INPUT "Enter second number"; B
+' write your code below
+
+`, solution:
+`INPUT "Enter first number"; A
+INPUT "Enter second number"; B
+PRINT "Sum ="; A + B
+PRINT "Difference ="; A - B
+PRINT "Product ="; A * B
+PRINT "Quotient ="; A / B`},
+
+{difficulty:"beginner", category:"Input & Output", title:"Area & perimeter of a rectangle", statement:
+"Write a program to find the area and perimeter of a rectangle.", starter:
+`INPUT "Enter length"; L
+INPUT "Enter breadth"; B
+' write your code below
+
+`, solution:
+`INPUT "Enter length"; L
+INPUT "Enter breadth"; B
+PRINT "Area ="; L * B
+PRINT "Perimeter ="; 2 * (L + B)`},
+
+{difficulty:"beginner", category:"Decision Making", title:"Even or odd", statement:
+"Write a program to check whether a number entered by the user is even or odd.", starter:
+`INPUT "Enter a number"; N
+' write your code below
+
+`, solution:
+`INPUT "Enter a number"; N
+IF N MOD 2 = 0 THEN
+  PRINT "Even"
+ELSE
+  PRINT "Odd"
+END IF`},
+
+{difficulty:"intermediate", category:"Decision Making", title:"Largest of three numbers", statement:
+"Write a program to find the largest among three numbers entered by the user.", starter:
+`INPUT "Enter A"; A
+INPUT "Enter B"; B
+INPUT "Enter C"; C
+' write your code below
+
+`, solution:
+`INPUT "Enter A"; A
+INPUT "Enter B"; B
+INPUT "Enter C"; C
+IF A >= B AND A >= C THEN
+  PRINT A
+ELSEIF B >= A AND B >= C THEN
+  PRINT B
+ELSE
+  PRINT C
+END IF`},
+
+{difficulty:"beginner", category:"Operators", title:"Simple interest", statement:
+"Write a program to calculate simple interest given principal, rate and time.", starter:
+`INPUT "Principal"; P
+INPUT "Rate"; R
+INPUT "Time"; T
+' write your code below
+
+`, solution:
+`INPUT "Principal"; P
+INPUT "Rate"; R
+INPUT "Time"; T
+SI = (P * R * T) / 100
+PRINT "Simple Interest ="; SI`},
+
+{difficulty:"intermediate", category:"Loops", title:"Print numbers 1 to 20", statement:
+"Write a program using FOR...NEXT to print numbers from 1 to 20.", starter:
+`' write your FOR loop below
+
+`, solution:
+`FOR i = 1 TO 20
+  PRINT i
+NEXT i`},
+
+{difficulty:"intermediate", category:"Loops", title:"Sum of first N natural numbers", statement:
+"Write a program to find the sum of the first N natural numbers using a loop.", starter:
+`INPUT "Enter N"; N
+' write your code below
+
+`, solution:
+`INPUT "Enter N"; N
+Total = 0
+FOR i = 1 TO N
+  Total = Total + i
+NEXT i
+PRINT "Sum ="; Total`},
+
+{difficulty:"intermediate", category:"Loops", title:"Multiplication table", statement:
+"Write a program to print the multiplication table (1 to 10) of a number entered by the user.", starter:
+`INPUT "Enter a number"; N
+' write your code below
+
+`, solution:
+`INPUT "Enter a number"; N
+FOR i = 1 TO 10
+  PRINT N; "*"; i; "="; N * i
+NEXT i`},
+
+{difficulty:"advanced", category:"Loops", title:"Prime number check", statement:
+"Write a program to check whether a number entered by the user is prime or not.", starter:
+`INPUT "Enter a number"; N
+' write your code below
+
+`, solution:
+`INPUT "Enter a number"; N
+IsPrime = 1
+IF N < 2 THEN IsPrime = 0
+FOR i = 2 TO N - 1
+  IF N MOD i = 0 THEN IsPrime = 0
+NEXT i
+IF IsPrime = 1 THEN
+  PRINT "Prime"
+ELSE
+  PRINT "Not Prime"
+END IF`},
+
+{difficulty:"advanced", category:"Loops", title:"Palindrome number", statement:
+"Write a program to check whether a number is a palindrome (reads the same forwards and backwards).", starter:
+`INPUT "Enter a number"; N
+Temp = N
+' write your code below
+
+`, solution:
+`INPUT "Enter a number"; N
+Temp = N
+DO UNTIL Temp = 0
+  Digit = Temp MOD 10
+  Rev = Rev * 10 + Digit
+  Temp = Temp \\ 10
+LOOP
+IF N = Rev THEN
+  PRINT "Palindrome"
+ELSE
+  PRINT "Not palindrome"
+END IF`},
+
+{difficulty:"intermediate", category:"Loops", title:"Factorial of a number", statement:
+"Write a program to find the factorial of a number entered by the user.", starter:
+`INPUT "Enter a number"; N
+' write your code below
+
+`, solution:
+`INPUT "Enter a number"; N
+Fact = 1
+FOR i = 1 TO N
+  Fact = Fact * i
+NEXT i
+PRINT "Factorial ="; Fact`},
+
+{difficulty:"advanced", category:"Loops", title:"Armstrong number", statement:
+"Write a program to check whether a 3-digit number is an Armstrong number (sum of cubes of its digits equals the number).",
+starter:`INPUT "Enter a 3-digit number"; N
+Temp = N
+' write your code below
+
+`, solution:
+`INPUT "Enter a 3-digit number"; N
+Temp = N
+DO UNTIL Temp = 0
+  Digit = Temp MOD 10
+  Total = Total + Digit ^ 3
+  Temp = Temp \\ 10
+LOOP
+IF Total = N THEN
+  PRINT "Armstrong number"
+ELSE
+  PRINT "Not an Armstrong number"
+END IF`},
+
+{difficulty:"advanced", category:"Loops", title:"Fibonacci series", statement:
+"Write a program to generate the Fibonacci series up to N terms entered by the user.", starter:
+`INPUT "How many terms"; N
+A = 0: B = 1
+' write your code below
+
+`, solution:
+`INPUT "How many terms"; N
+A = 0: B = 1
+FOR i = 1 TO N
+  PRINT A;
+  C = A + B
+  A = B
+  B = C
+NEXT i`},
+
+{difficulty:"advanced", category:"Arrays", title:"Largest number in an array", statement:
+"Write a program to input 5 numbers into an array using DIM, and print the largest one.", starter:
+`DIM A(5)
+FOR i = 1 TO 5
+  INPUT "Enter number"; A(i)
+NEXT i
+' write your code below
+
+`, solution:
+`DIM A(5)
+FOR i = 1 TO 5
+  INPUT "Enter number"; A(i)
+NEXT i
+Largest = A(1)
+FOR i = 2 TO 5
+  IF A(i) > Largest THEN Largest = A(i)
+NEXT i
+PRINT "Largest ="; Largest`},
+
+{difficulty:"advanced", category:"Arrays", title:"Bubble sort an array", statement:
+"Write a program to sort 5 numbers stored in an array in ascending order using the bubble sort method.", starter:
+`DIM A(5)
+FOR i = 1 TO 5
+  INPUT "Enter number"; A(i)
+NEXT i
+' write your sorting code below
+
+`, solution:
+`DIM A(5)
+FOR i = 1 TO 5
+  INPUT "Enter number"; A(i)
+NEXT i
+FOR i = 1 TO 4
+  FOR j = 1 TO 5 - i
+    IF A(j) > A(j+1) THEN SWAP A(j), A(j+1)
+  NEXT j
+NEXT i
+FOR i = 1 TO 5
+  PRINT A(i)
+NEXT i`},
+
+{difficulty:"advanced", category:"Decision Making", title:"Simple calculator (SELECT CASE)", statement:
+"Write a program to build a simple calculator that performs +, -, * and / using SELECT CASE.", starter:
+`INPUT "Enter first number"; A
+INPUT "Enter operator (+,-,*,/)"; Op$
+INPUT "Enter second number"; B
+' write your SELECT CASE below
+
+`, solution:
+`INPUT "Enter first number"; A
+INPUT "Enter operator (+,-,*,/)"; Op$
+INPUT "Enter second number"; B
+SELECT CASE Op$
+  CASE "+"
+    PRINT A + B
+  CASE "-"
+    PRINT A - B
+  CASE "*"
+    PRINT A * B
+  CASE "/"
+    PRINT A / B
+  CASE ELSE
+    PRINT "Invalid operator"
+END SELECT`},
+
+{difficulty:"advanced", category:"Operators", title:"Leap year check", statement:
+"Write a program to check whether a year entered by the user is a leap year.", starter:
+`INPUT "Enter a year"; Y
+' write your code below
+
+`, solution:
+`INPUT "Enter a year"; Y
+IF (Y MOD 4 = 0 AND Y MOD 100 <> 0) OR (Y MOD 400 = 0) THEN
+  PRINT "Leap Year"
+ELSE
+  PRINT "Not a Leap Year"
+END IF`},
+
+{difficulty:"advanced", category:"String Handling", title:"Reverse a string", statement:
+"Write a program to reverse a word entered by the user using the MID$ function.", starter:
+`INPUT "Enter a word"; W$
+' write your code below
+
+`, solution:
+`INPUT "Enter a word"; W$
+FOR i = LEN(W$) TO 1 STEP -1
+  R$ = R$ + MID$(W$, i, 1)
+NEXT i
+PRINT "Reversed ="; R$`},
+
+{difficulty:"advanced", category:"User-Defined Functions", title:"DEF FN for area of a triangle", statement:
+"Write a program that defines FNArea(b,h) = 0.5*b*h using DEF FN, then uses it to print the area of a triangle.",
+starter:`INPUT "Enter base"; B
+INPUT "Enter height"; H
+' define your DEF FN above and use it below
+
+`, solution:
+`DEF FNArea (b, h) = 0.5 * b * h
+INPUT "Enter base"; B
+INPUT "Enter height"; H
+PRINT "Area ="; FNArea(B, H)`},
+
+{difficulty:"beginner", category:"Input & Output", title:"Greet using LINE INPUT", statement:
+"Write a program that reads a full sentence using LINE INPUT and prints it back with a greeting.", starter:
+`' use LINE INPUT below
+
+`, solution:
+`LINE INPUT "Tell me something about yourself"; S$
+PRINT "Thanks for sharing: "; S$`},
+];
+
+/* ================= CHALLENGES (auto-graded) ================= */
+const CHALLENGES = [
+{id:"c1", difficulty:"beginner", category:"Operators", title:"Sum of Two Numbers",
+statement:"Read two numbers using INPUT and print their sum.",
+starter:`INPUT A
+INPUT B
+' write your code below
+
+`,
+hint:"Use INPUT to read A and B, then PRINT A + B.",
+solution:`INPUT A
+INPUT B
+PRINT A + B`,
+tests:[
+  {inputs:["3","5"], expect:["8"]},
+  {inputs:["10","20"], expect:["30"]},
+  {inputs:["-4","4"], expect:["0"]},
+]},
+
+{id:"c2", difficulty:"beginner", category:"Decision Making", title:"Even or Odd Checker",
+statement:"Read a number and print exactly 'Even' or 'Odd'.",
+starter:`INPUT N
+' write your code below
+
+`,
+hint:"Use N MOD 2 = 0 to test for even numbers.",
+solution:`INPUT N
+IF N MOD 2 = 0 THEN
+  PRINT "Even"
+ELSE
+  PRINT "Odd"
+END IF`,
+tests:[
+  {inputs:["4"], expect:["Even"]},
+  {inputs:["7"], expect:["Odd"]},
+  {inputs:["0"], expect:["Even"]},
+]},
+
+{id:"c3", difficulty:"intermediate", category:"Decision Making", title:"Largest of Three",
+statement:"Read three numbers A, B, C and print the largest of them.",
+starter:`INPUT A
+INPUT B
+INPUT C
+' write your code below
+
+`,
+hint:"Compare A and B first, keep the bigger one, then compare it with C.",
+solution:`INPUT A
+INPUT B
+INPUT C
+M = A
+IF B > M THEN M = B
+IF C > M THEN M = C
+PRINT M`,
+tests:[
+  {inputs:["3","9","5"], expect:["9"]},
+  {inputs:["10","2","30"], expect:["30"]},
+  {inputs:["-1","-5","-2"], expect:["-1"]},
+]},
+
+{id:"c4", difficulty:"intermediate", category:"Loops", title:"Factorial",
+statement:"Read a number N and print N factorial (N!).",
+starter:`INPUT N
+' write your code below
+
+`,
+hint:"Start Fact = 1, multiply it by every number from 1 to N inside a FOR loop.",
+solution:`INPUT N
+Fact = 1
+FOR i = 1 TO N
+  Fact = Fact * i
+NEXT i
+PRINT Fact`,
+tests:[
+  {inputs:["5"], expect:["120"]},
+  {inputs:["1"], expect:["1"]},
+  {inputs:["6"], expect:["720"]},
+]},
+
+{id:"c5", difficulty:"intermediate", category:"Loops", title:"Sum of Natural Numbers",
+statement:"Read N and print the sum of all natural numbers from 1 to N.",
+starter:`INPUT N
+' write your code below
+
+`,
+hint:"A running total inside a FOR loop from 1 to N will do it.",
+solution:`INPUT N
+Total = 0
+FOR i = 1 TO N
+  Total = Total + i
+NEXT i
+PRINT Total`,
+tests:[
+  {inputs:["10"], expect:["55"]},
+  {inputs:["100"], expect:["5050"]},
+  {inputs:["1"], expect:["1"]},
+]},
+
+{id:"c6", difficulty:"advanced", category:"Loops", title:"Prime Checker",
+statement:"Read a number N and print exactly 'Prime' or 'Not Prime'.",
+starter:`INPUT N
+' write your code below
+
+`,
+hint:"A number is prime if nothing between 2 and N-1 divides it evenly, and N is 2 or more.",
+solution:`INPUT N
+IsPrime = 1
+IF N < 2 THEN IsPrime = 0
+FOR i = 2 TO N - 1
+  IF N MOD i = 0 THEN IsPrime = 0
+NEXT i
+IF IsPrime = 1 THEN
+  PRINT "Prime"
+ELSE
+  PRINT "Not Prime"
+END IF`,
+tests:[
+  {inputs:["7"], expect:["Prime"]},
+  {inputs:["10"], expect:["Not Prime"]},
+  {inputs:["2"], expect:["Prime"]},
+  {inputs:["1"], expect:["Not Prime"]},
+]},
+
+{id:"c7", difficulty:"advanced", category:"Loops", title:"Palindrome Number",
+statement:"Read a number and print exactly 'Palindrome' or 'Not Palindrome'.",
+starter:`INPUT N
+Temp = N
+' write your code below
+
+`,
+hint:"Build the reverse of the number digit by digit using MOD and integer division (\\), then compare.",
+solution:`INPUT N
+Temp = N
+DO UNTIL Temp = 0
+  Digit = Temp MOD 10
+  Rev = Rev * 10 + Digit
+  Temp = Temp \\ 10
+LOOP
+IF N = Rev THEN
+  PRINT "Palindrome"
+ELSE
+  PRINT "Not Palindrome"
+END IF`,
+tests:[
+  {inputs:["121"], expect:["Palindrome"]},
+  {inputs:["123"], expect:["Not Palindrome"]},
+  {inputs:["7"], expect:["Palindrome"]},
+]},
+
+{id:"c8", difficulty:"advanced", category:"Loops", title:"Armstrong Number",
+statement:"Read a 3-digit number and print exactly 'Armstrong' or 'Not Armstrong'.",
+starter:`INPUT N
+Temp = N
+' write your code below
+
+`,
+hint:"Sum the cube of each digit, then compare the sum to the original number.",
+solution:`INPUT N
+Temp = N
+DO UNTIL Temp = 0
+  Digit = Temp MOD 10
+  Total = Total + Digit ^ 3
+  Temp = Temp \\ 10
+LOOP
+IF Total = N THEN
+  PRINT "Armstrong"
+ELSE
+  PRINT "Not Armstrong"
+END IF`,
+tests:[
+  {inputs:["153"], expect:["Armstrong"]},
+  {inputs:["370"], expect:["Armstrong"]},
+  {inputs:["123"], expect:["Not Armstrong"]},
+]},
+
+{id:"c9", difficulty:"advanced", category:"String Handling", title:"Reverse a Word",
+statement:"Read a word and print its reverse.",
+starter:`INPUT W$
+' write your code below
+
+`,
+hint:"Loop from LEN(W$) down to 1, appending one character at a time with MID$.",
+solution:`INPUT W$
+FOR i = LEN(W$) TO 1 STEP -1
+  R$ = R$ + MID$(W$, i, 1)
+NEXT i
+PRINT R$`,
+tests:[
+  {inputs:["hello"], expect:["olleh"]},
+  {inputs:["basic"], expect:["cisab"]},
+]},
+
+{id:"c10", difficulty:"advanced", category:"Arrays", title:"Largest in an Array",
+statement:"Read 5 numbers into an array and print the largest.",
+starter:`DIM A(5)
+FOR i = 1 TO 5
+  INPUT A(i)
+NEXT i
+' write your code below
+
+`,
+hint:"Start with A(1) as the current largest, then compare against A(2) through A(5).",
+solution:`DIM A(5)
+FOR i = 1 TO 5
+  INPUT A(i)
+NEXT i
+M = A(1)
+FOR i = 2 TO 5
+  IF A(i) > M THEN M = A(i)
+NEXT i
+PRINT M`,
+tests:[
+  {inputs:["3","9","1","7","5"], expect:["9"]},
+  {inputs:["10","20","30","5","1"], expect:["30"]},
+]},
+
+{id:"c11", difficulty:"advanced", category:"Loops", title:"FizzBuzz",
+statement:"Read a number N. For every number from 1 to N: print 'Fizz' if divisible by 3, 'Buzz' if divisible by 5, 'FizzBuzz' if divisible by both, otherwise print the number itself.",
+starter:`INPUT N
+' write your FOR loop below
+
+`,
+hint:"Check divisibility by both 3 and 5 first (that's the FizzBuzz case), before checking each one alone.",
+solution:`INPUT N
+FOR i = 1 TO N
+  IF i MOD 15 = 0 THEN
+    PRINT "FizzBuzz"
+  ELSEIF i MOD 3 = 0 THEN
+    PRINT "Fizz"
+  ELSEIF i MOD 5 = 0 THEN
+    PRINT "Buzz"
+  ELSE
+    PRINT i
+  END IF
+NEXT i`,
+tests:[
+  {inputs:["15"], expect:["1","2","Fizz","4","Buzz","Fizz","7","8","Fizz","Buzz","11","Fizz","13","14","FizzBuzz"]},
+  {inputs:["5"], expect:["1","2","Fizz","4","Buzz"]},
+]},
+
+{id:"c12", difficulty:"advanced", category:"User-Defined Functions", title:"Circle Area with DEF FN",
+statement:"Define FNArea(r) using DEF FN to compute the area of a circle (3.14159 * r * r), read the radius, then print the area.",
+starter:`INPUT R
+' define your DEF FN above and use it below
+
+`,
+hint:"DEF FN must be written before it's called — but since your interpreter runs top to bottom, the definition can also come right where you need it, as long as it runs before the PRINT.",
+solution:`DEF FNArea (r) = 3.14159 * r * r
+INPUT R
+PRINT FNArea(R)`,
+tests:[
+  {inputs:["10"], expect:["314.159"]},
+  {inputs:["2"], expect:["12.56636"]},
+]},
+];
+
+/* ================= APP STATE ================= */
+let currentTab = 'learn';
+let currentDifficulty = 'all';
+let searchQuery = '';
+let currentTopicId = TOPICS[0].id;
+let interpreterInstance = null;
+let solvedChallenges = {};
+
+const contentEl = document.getElementById('content');
+const sidebarEl = document.getElementById('sidebar');
+const diffChipsEl = document.getElementById('diffChips');
+const topicListEl = document.getElementById('topicList');
+const topicHeadingEl = document.getElementById('topicHeading');
+const statusMsg = document.getElementById('statusMsg');
+const searchBox = document.getElementById('searchBox');
+const streakDisplay = document.getElementById('streakDisplay');
+
+function setStatus(msg){ statusMsg.textContent = msg; }
+function normalize(s){ return (s||'').toLowerCase(); }
+
+/* ================= DIFFICULTY CHIPS ================= */
+const DIFFS = [
+  {key:'all', label:'All'},
+  {key:'beginner', label:'Beginner'},
+  {key:'intermediate', label:'Intermediate'},
+  {key:'advanced', label:'Advanced'},
+];
+function renderDiffChips(){
+  diffChipsEl.innerHTML = '';
+  DIFFS.forEach(d=>{
+    const chip = document.createElement('div');
+    chip.className = 'diff-chip' + (d.key===currentDifficulty ? ' active' : '');
+    chip.dataset.diff = d.key;
+    chip.textContent = d.label;
+    chip.onclick = ()=>{ currentDifficulty = d.key; refreshSidebarAndContent(); };
+    diffChipsEl.appendChild(chip);
+  });
+}
+
+searchBox.addEventListener('input', ()=>{
+  searchQuery = searchBox.value;
+  refreshSidebarAndContent();
+});
+
+function matchesDifficulty(item){
+  return currentDifficulty === 'all' || item.difficulty === currentDifficulty;
+}
+function matchesSearch(text){
+  if(!searchQuery.trim()) return true;
+  return normalize(text).includes(normalize(searchQuery));
+}
+
+function refreshSidebarAndContent(){
+  renderDiffChips();
+  if(currentTab === 'learn'){
+    renderLearnSidebar();
+    renderLearn();
+  } else if(currentTab === 'examples'){
+    topicListEl.innerHTML = '';
+    topicHeadingEl.textContent = 'Browse';
+    renderExamples();
+  } else if(currentTab === 'practice'){
+    topicListEl.innerHTML = '';
+    topicHeadingEl.textContent = 'Browse';
+    renderPractice();
+  } else if(currentTab === 'challenges'){
+    topicListEl.innerHTML = '';
+    topicHeadingEl.textContent = 'Browse';
+    renderChallenges();
+  }
+}
+
+/* ================= LEARN SIDEBAR (grouped by category) ================= */
+function renderLearnSidebar(){
+  topicHeadingEl.textContent = 'Topics';
+  const filtered = TOPICS.filter(t => matchesDifficulty(t) && matchesSearch(t.title + ' ' + t.category));
+  topicListEl.innerHTML = '';
+  CATEGORIES.forEach(cat=>{
+    const inCat = filtered.filter(t=>t.category === cat);
+    if(inCat.length === 0) return;
+    const header = document.createElement('li');
+    header.style.cssText = 'opacity:.7;cursor:default;font-weight:700;margin-top:8px;';
+    header.textContent = cat;
+    topicListEl.appendChild(header);
+    inCat.forEach(t=>{
+      const li = document.createElement('li');
+      li.className = (t.id === currentTopicId) ? 'active' : '';
+      li.style.paddingLeft = '16px';
+      li.textContent = t.title;
+      li.onclick = ()=>{ currentTopicId = t.id; renderLearnSidebar(); renderLearn(); };
+      topicListEl.appendChild(li);
+    });
+  });
+  if(filtered.length && !filtered.find(t=>t.id===currentTopicId)){
+    currentTopicId = filtered[0].id;
+  }
+}
+
+/* ================= TAB SWITCHING ================= */
+document.querySelectorAll('#menubar button[data-tab]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('#menubar button[data-tab]').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    currentTab = btn.dataset.tab;
+    renderTab();
+  });
+});
+
+function renderTab(){
+  if(currentTab === 'editor'){
+    sidebarEl.classList.add('hidden');
+    renderEditor();
+  } else {
+    sidebarEl.classList.remove('hidden');
+    refreshSidebarAndContent();
+  }
+}
+
+/* ================= LEARN TAB ================= */
+function renderLearn(){
+  const topic = TOPICS.find(t=>t.id===currentTopicId) || TOPICS[0];
+  contentEl.innerHTML = topic.body();
+  setStatus('Reading: ' + topic.title);
+}
+
+function diffBadge(d){ return `<span class="badge ${d}">${d[0].toUpperCase()+d.slice(1)}</span>`; }
+
+/* ================= EXAMPLES TAB ================= */
+function renderExamples(){
+  const list = EXAMPLES.filter(e => matchesDifficulty(e) && matchesSearch(e.title+' '+e.desc+' '+e.category));
+  let html = '<h1>Examples<span class="path">Ready-made programs for every level</span></h1>';
+  if(list.length === 0){
+    html += '<p>No examples match your filters. Try a different difficulty or search term.</p>';
+  } else {
+    html += '<div class="card-grid">';
+    list.forEach((ex, idx)=>{
+      const cbid = 'ex_'+idx;
+      html += `<div class="card">
+        <div class="card-head"><h3>${escapeHtml(ex.title)}</h3><span>${diffBadge(ex.difficulty)} <span class="badge cat">${escapeHtml(ex.category)}</span></span></div>
+        <p>${escapeHtml(ex.desc)}</p>
+        <div class="codeblock" id="${cbid}">${hl(ex.code)}</div>
+        <div class="btnrow">
+          <button class="btn-load" data-example-idx="${idx}">&#9654; Open in Editor</button>
+        </div>
+      </div>`;
+    });
+    html += '</div>';
+  }
+  contentEl.innerHTML = html;
+  contentEl.querySelectorAll('button[data-example-idx]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      loadIntoEditor(list[Number(btn.dataset.exampleIdx)].code);
+      switchToEditorTab();
+    });
+  });
+  setStatus(list.length + ' example(s) shown');
+}
+
+/* ================= PRACTICE TAB ================= */
+function renderPractice(){
+  const list = PRACTICE.filter(p => matchesDifficulty(p) && matchesSearch(p.title+' '+p.statement+' '+p.category));
+  let html = '<h1>Practice Problems<span class="path">Write the code yourself, then check the solution</span></h1>';
+  if(list.length === 0){
+    html += '<p>No practice problems match your filters.</p>';
+  } else {
+    html += '<div class="card-grid">';
+    list.forEach((p, idx)=>{
+      const solId = 'sol_'+idx;
+      const cbid = solId+'_cb';
+      html += `<div class="card">
+        <div class="card-head"><h3>${escapeHtml(p.title)}</h3><span>${diffBadge(p.difficulty)} <span class="badge cat">${escapeHtml(p.category)}</span></span></div>
+        <p>${escapeHtml(p.statement)}</p>
+        <div class="btnrow">
+          <button class="btn-load" data-starter-idx="${idx}">&#9654; Try it (starter code)</button>
+          <button class="btn-sol" data-toggle-sol="${solId}">Show / Hide Solution</button>
+        </div>
+        <div class="solution" id="${solId}">
+          <div class="codeblock" id="${cbid}">${hl(p.solution)}</div>
+          <button class="try-btn" data-solution-idx="${idx}">&#9654; Load solution in editor</button>
+        </div>
+      </div>`;
+    });
+    html += '</div>';
+  }
+  contentEl.innerHTML = html;
+  contentEl.querySelectorAll('button[data-starter-idx]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      loadIntoEditor(list[Number(btn.dataset.starterIdx)].starter);
+      switchToEditorTab();
+    });
+  });
+  contentEl.querySelectorAll('button[data-solution-idx]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      loadIntoEditor(list[Number(btn.dataset.solutionIdx)].solution);
+      switchToEditorTab();
+    });
+  });
+  contentEl.querySelectorAll('button[data-toggle-sol]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.getElementById(btn.dataset.toggleSol).classList.toggle('open');
+    });
+  });
+  setStatus(list.length + ' practice problem(s) shown');
+}
+
+/* ================= CHALLENGES TAB (auto-graded) ================= */
+function checkOutput(output, expectList){
+  const norm = output.replace(/\s+/g, ' ');
+  let pos = 0;
+  for(const tok of expectList){
+    const idx = norm.indexOf(String(tok), pos);
+    if(idx === -1) return { ok:false, missing: tok };
+    pos = idx + String(tok).length;
+  }
+  return { ok:true };
+}
+async function silentRun(code, inputs){
+  let buf = ''; let ptr = 0;
+  const io = {
+    print:(t)=>{ buf += t; },
+    cls:()=>{ buf=''; },
+    input: async ()=> inputs[ptr++],
+  };
+  const interp = new Interpreter(code, io);
+  interp.collectData();
+  await interp.run(300000);
+  return buf;
+}
+
+function renderChallenges(){
+  const list = CHALLENGES.filter(c => matchesDifficulty(c) && matchesSearch(c.title+' '+c.statement+' '+c.category));
+  const solvedCount = Object.keys(solvedChallenges).filter(k=>solvedChallenges[k]).length;
+  streakDisplay.textContent = solvedCount > 0 ? ('\u2605 ' + solvedCount + '/' + CHALLENGES.length + ' solved') : '';
+  let html = `<h1>Challenges<span class="path">Write code, then Submit to auto-grade against hidden test cases</span></h1>
+  <div class="tip"><b>How it works:</b> write your solution in the box below each challenge, click <b>Submit</b>,
+  and the portal will run your program against several test cases automatically — just like a real online judge.</div>`;
+  if(list.length === 0){
+    html += '<p>No challenges match your filters.</p>';
+  } else {
+    html += '<div class="card-grid">';
+    list.forEach((c, idx)=>{
+      const areaId = 'ch_area_'+idx;
+      const resultId = 'ch_result_'+idx;
+      const solved = solvedChallenges[c.id];
+      html += `<div class="card">
+        <div class="card-head"><h3>${escapeHtml(c.title)} ${solved ? '<span class="challenge-status pass">SOLVED</span>' : ''}</h3>
+        <span>${diffBadge(c.difficulty)} <span class="badge cat">${escapeHtml(c.category)}</span></span></div>
+        <p>${escapeHtml(c.statement)}</p>
+        <textarea id="${areaId}" spellcheck="false" style="width:100%;min-height:120px;background:#000;color:#fff;font-family:var(--font-body);font-size:13px;border:1px solid var(--qb-cyan);padding:8px;">${escapeHtml(c.starter)}</textarea>
+        <div class="btnrow">
+          <button class="btn-load" data-submit-idx="${idx}">&#9654; Submit &amp; Auto-Grade</button>
+          <button class="btn-sol" data-hint-idx="${idx}">Show Hint</button>
+          <button class="btn-sol" data-editor-idx="${idx}">Open in Full Editor</button>
+        </div>
+        <div class="tip hidden" id="ch_hint_${idx}"><b>Hint:</b> ${escapeHtml(c.hint)}</div>
+        <div id="${resultId}"></div>
+      </div>`;
+    });
+    html += '</div>';
+  }
+  contentEl.innerHTML = html;
+
+  contentEl.querySelectorAll('button[data-submit-idx]').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      const idx = Number(btn.dataset.submitIdx);
+      const c = list[idx];
+      const code = document.getElementById('ch_area_'+idx).value;
+      const resultBox = document.getElementById('ch_result_'+idx);
+      resultBox.innerHTML = '<p style="color:var(--qb-cyan);">Running tests...</p>';
+      let allPass = true;
+      let resultsHtml = '';
+      for(let i=0;i<c.tests.length;i++){
+        const t = c.tests[i];
+        try{
+          const out = await silentRun(code, t.inputs);
+          const res = checkOutput(out, t.expect);
+          if(res.ok){
+            resultsHtml += `<div class="test-result pass">Test ${i+1}: PASS (input: ${escapeHtml(t.inputs.join(', '))})</div>`;
+          } else {
+            allPass = false;
+            resultsHtml += `<div class="test-result fail">Test ${i+1}: FAIL (input: ${escapeHtml(t.inputs.join(', '))}) — expected to see "${escapeHtml(String(res.missing))}"<pre>Your output: ${escapeHtml(out || '(nothing printed)')}</pre></div>`;
+          }
+        }catch(e){
+          allPass = false;
+          resultsHtml += `<div class="test-result fail">Test ${i+1}: ERROR — ${escapeHtml(e.message||String(e))}</div>`;
+        }
+      }
+      resultBox.innerHTML = (allPass ? '<p style="color:var(--qb-green);font-weight:700;">&#10003; All tests passed!</p>' : '<p style="color:var(--qb-red);font-weight:700;">&#10007; Some tests failed — check details below.</p>') + resultsHtml;
+      if(allPass){
+        solvedChallenges[c.id] = true;
+        await saveSolvedChallenges();
+        renderChallenges();
+      }
+    });
+  });
+  contentEl.querySelectorAll('button[data-hint-idx]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const idx = Number(btn.dataset.hintIdx);
+      const box = document.getElementById('ch_hint_'+idx);
+      box.classList.toggle('hidden');
+      btn.textContent = box.classList.contains('hidden') ? 'Show Hint' : 'Hide Hint';
+    });
+  });
+  contentEl.querySelectorAll('button[data-editor-idx]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const idx = Number(btn.dataset.editorIdx);
+      const code = document.getElementById('ch_area_'+idx).value;
+      loadIntoEditor(code);
+      switchToEditorTab();
+    });
+  });
+  setStatus(list.length + ' challenge(s) shown');
+}
+
+async function saveSolvedChallenges(){
+  try{ await window.storage.set('solved-challenges', JSON.stringify(solvedChallenges), false); }catch(e){}
+}
+async function loadSolvedChallenges(){
+  try{
+    const r = await window.storage.get('solved-challenges', false);
+    if(r && r.value) solvedChallenges = JSON.parse(r.value);
+  }catch(e){ /* storage unavailable or key not set yet */ }
+}
+
+function switchToEditorTab(){
+  document.querySelectorAll('#menubar button[data-tab]').forEach(b=>b.classList.remove('active'));
+  document.querySelector('#menubar button[data-tab="editor"]').classList.add('active');
+  currentTab = 'editor';
+  renderTab();
+}
+
+/* ================= EDITOR TAB ================= */
+const DEFAULT_CODE = `REM Welcome to the QBASIC Practice Portal!
+REM Type your program below, then press RUN (F5)
+
+PRINT "Hello, World!"
+INPUT "What is your name"; Name$
+PRINT "Nice to meet you, "; Name$`;
+
+let editorCode = DEFAULT_CODE;
+
+function renderEditor(){
+  contentEl.innerHTML = '';
+  const wrap = document.createElement('div');
+  wrap.className = 'editor-wrap';
+  wrap.innerHTML = `
+    <div class="toolbar">
+      <button class="primary" id="btnRun">&#9654; Run (F5)</button>
+      <button class="danger" id="btnStop">&#9632; Stop</button>
+      <button id="btnClear">Clear Output</button>
+      <button id="btnNew">New</button>
+      <span class="spacer"></span>
+      <label>My Saved:</label>
+      <select id="savedSelect"><option value="">-- select --</option></select>
+      <button id="btnLoadSaved">Load</button>
+      <button class="gold" id="btnSave">&#128190; Save (F9)</button>
+    </div>
+    <div class="editor-console">
+      <div class="editor-pane">
+        <div class="pane-label">CODE EDITOR — untitled.bas</div>
+        <div class="editor-body">
+          <div class="gutter" id="gutter">1</div>
+          <textarea id="codeEditor" spellcheck="false"></textarea>
+        </div>
+      </div>
+      <div class="console-pane">
+        <div class="pane-label">SCREEN OUTPUT</div>
+        <div class="console-body" id="consoleBody"></div>
+      </div>
+    </div>
+  `;
+  contentEl.appendChild(wrap);
+
+  const codeEditor = document.getElementById('codeEditor');
+  const gutter = document.getElementById('gutter');
+  codeEditor.value = editorCode;
+  updateGutter();
+
+  codeEditor.addEventListener('input', ()=>{ editorCode = codeEditor.value; updateGutter(); });
+  codeEditor.addEventListener('scroll', ()=>{ gutter.scrollTop = codeEditor.scrollTop; });
+  codeEditor.addEventListener('keydown', (e)=>{
+    if(e.key === 'Tab'){
+      e.preventDefault();
+      const start = codeEditor.selectionStart, end = codeEditor.selectionEnd;
+      codeEditor.value = codeEditor.value.slice(0,start) + '  ' + codeEditor.value.slice(end);
+      codeEditor.selectionStart = codeEditor.selectionEnd = start+2;
+      editorCode = codeEditor.value; updateGutter();
+    }
+    if(e.key === 'F5'){ e.preventDefault(); runProgram(); }
+  });
+
+  function updateGutter(){
+    const lines = codeEditor.value.split('\n').length;
+    let s = '';
+    for(let i=1;i<=lines;i++) s += i + '\n';
+    gutter.textContent = s;
+  }
+
+  document.getElementById('btnRun').onclick = runProgram;
+  document.getElementById('btnStop').onclick = stopProgram;
+  document.getElementById('btnClear').onclick = ()=>{ document.getElementById('consoleBody').innerHTML=''; };
+  document.getElementById('btnNew').onclick = ()=>{
+    if(confirm('Clear the editor and start a new program?')){
+      editorCode = ''; codeEditor.value=''; updateGutter();
+    }
+  };
+  document.getElementById('btnSave').onclick = saveCurrentProgram;
+  document.getElementById('btnLoadSaved').onclick = loadSelectedSaved;
+  refreshSavedList();
+
+  if(!window.__qbGlobalKeyBound){
+    document.addEventListener('keydown', globalKeyHandler);
+    window.__qbGlobalKeyBound = true;
+  }
+}
+
+function globalKeyHandler(e){
+  if(currentTab !== 'editor') return;
+  if(e.key === 'F5'){ e.preventDefault(); runProgram(); }
+  if(e.key === 'F9'){ e.preventDefault(); saveCurrentProgram(); }
+}
+
+function loadIntoEditor(code){
+  editorCode = code;
+  if(currentTab === 'editor'){
+    const codeEditor = document.getElementById('codeEditor');
+    if(codeEditor){
+      codeEditor.value = code;
+      const gutter = document.getElementById('gutter');
+      const lines = code.split('\n').length;
+      let s=''; for(let i=1;i<=lines;i++) s+=i+'\n';
+      if(gutter) gutter.textContent = s;
+    }
+  }
+  setStatus('Loaded program into editor.');
+}
+
+/* ================= CONSOLE I/O ================= */
+function consolePrint(text){
+  const body = document.getElementById('consoleBody');
+  if(!body) return;
+  const span = document.createElement('span');
+  span.textContent = text;
+  body.appendChild(span);
+  body.scrollTop = body.scrollHeight;
+}
+function consolePrintErr(text){
+  const body = document.getElementById('consoleBody');
+  if(!body) return;
+  const span = document.createElement('span');
+  span.className = 'err';
+  span.textContent = text;
+  body.appendChild(span);
+  body.scrollTop = body.scrollHeight;
+}
+function consoleCls(){
+  const body = document.getElementById('consoleBody');
+  if(body) body.innerHTML = '';
+}
+function consoleInput(promptText){
+  return new Promise((resolve)=>{
+    const body = document.getElementById('consoleBody');
+    const line = document.createElement('span');
+    line.className = 'console-line-input';
+    const promptSpan = document.createElement('span');
+    promptSpan.textContent = promptText;
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.id = 'consoleInputField';
+    line.appendChild(promptSpan);
+    line.appendChild(input);
+    body.appendChild(line);
+    body.scrollTop = body.scrollHeight;
+    input.focus();
+    input.addEventListener('keydown', function handler(e){
+      if(e.key === 'Enter'){
+        input.removeEventListener('keydown', handler);
+        const val = input.value;
+        input.remove();
+        const echo = document.createElement('span');
+        echo.textContent = val + '\n';
+        body.appendChild(echo);
+        body.scrollTop = body.scrollHeight;
+        resolve(val);
+      }
+    });
+  });
+}
+
+/* ================= RUN / STOP ================= */
+async function runProgram(){
+  consoleCls();
+  setStatus('Running...');
+  const io = {
+    print: (t)=>consolePrint(t),
+    cls: ()=>consoleCls(),
+    input: (p)=>consoleInput(p),
+  };
+  try{
+    interpreterInstance = new Interpreter(editorCode, io);
+    interpreterInstance.collectData();
+    await interpreterInstance.run();
+    setStatus('Program finished.');
+  }catch(err){
+    consolePrintErr('\n[Error] ' + (err && err.message ? err.message : String(err)) + '\n');
+    setStatus('Program stopped with an error.');
+  }
+}
+function stopProgram(){
+  if(interpreterInstance){ interpreterInstance.stop(); }
+  setStatus('Stopped by user.');
+}
+
+/* ================= SAVE / LOAD (persistent storage) ================= */
+async function saveCurrentProgram(){
+  const name = prompt('Save this program as (name):', 'my_program');
+  if(!name) return;
+  try{
+    await window.storage.set('saved:'+name, editorCode, false);
+    setStatus('Saved "'+name+'".');
+    refreshSavedList();
+  }catch(e){
+    setStatus('Could not save (storage unavailable).');
+  }
+}
+async function refreshSavedList(){
+  const sel = document.getElementById('savedSelect');
+  if(!sel) return;
+  try{
+    const result = await window.storage.list('saved:', false);
+    sel.innerHTML = '<option value="">-- select --</option>';
+    (result && result.keys ? result.keys : []).forEach(k=>{
+      const name = k.replace(/^saved:/,'');
+      const opt = document.createElement('option');
+      opt.value = k; opt.textContent = name;
+      sel.appendChild(opt);
+    });
+  }catch(e){ /* storage may be unavailable; ignore silently */ }
+}
+async function loadSelectedSaved(){
+  const sel = document.getElementById('savedSelect');
+  if(!sel || !sel.value) return;
+  try{
+    const result = await window.storage.get(sel.value, false);
+    if(result && result.value){
+      loadIntoEditor(result.value);
+      setStatus('Loaded "'+sel.value.replace(/^saved:/,'')+'".');
+    }
+  }catch(e){
+    setStatus('Could not load saved program.');
+  }
+}
+
+/* ================= INIT ================= */
+(async ()=>{
+  await loadSolvedChallenges();
+  renderDiffChips();
+  renderTab();
+})();
+</script>
+</body>
+</html>
